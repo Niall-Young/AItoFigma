@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先生成 `design.md`、输出统一的视觉资产决策表，并在所有资产就绪后才初始化无远程运行时依赖的静态 HTML；完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先确认最终 Figma 交付位置，仅在目标缺失时通过 Codex 原生聊天内组件让用户选择当前账号下的团队/组织或填写现有 Design 链接；随后生成 `design.md`、输出统一的视觉资产决策表，并在所有资产就绪后才初始化无远程运行时依赖的静态 HTML。完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
 
 项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
 
@@ -13,6 +13,7 @@
 - PC Web 固定宽 `1440px`、最小高 `900px`，内容可自然增高。
 - iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
+- 开工前解析 Figma 交付目标；信息完整时静默继续，缺失时才插入 Codex 原生聊天内组件。新文件进入所选团队或组织的 Drafts。
 - 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
 - 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
@@ -70,6 +71,8 @@ npm install --omit=dev --prefix skills/ai-to-figma
 使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
+如果提示中已经给出有效的目标 Design 链接，或已明确指定当前账号下唯一匹配的团队/组织，Skill 不会重复询问。只有交付目标缺失或无效时，才会在创建 `.ai-to-figma/<slug>/` 前插入 Codex 原生目标组件；新建文件默认放入所选计划的 Drafts，不询问项目文件夹。
+
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
 运行采用严格两阶段。脚手架不会创建 HTML；先补全并解析资产表、准备好全部文件，再初始化 HTML：
@@ -89,8 +92,8 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 - [`skills/ai-to-figma/`](skills/ai-to-figma/)：完整、可独立安装的 Skill 真源。
 - [skills/ai-to-figma/SKILL.md](skills/ai-to-figma/SKILL.md)：触发、路由、硬规则和停止条件。
 - [`skills/ai-to-figma/references/`](skills/ai-to-figma/references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
-- [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/)：捕获 HTML 骨架和 `design.md` 模板。
-- [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/)：Skill 运行所需的脚手架、预览、校验和图片处理工具。
+- [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/)：原生目标组件、捕获 HTML 骨架和 `design.md` 模板。
+- [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/)：Skill 运行所需的目标组件渲染、脚手架、预览、校验和图片处理工具。
 - [`skills/ai-to-figma/package.json`](skills/ai-to-figma/package.json)：固定版本的 MingCute 作者期依赖。
 - [README.md](README.md)：包含完整中文与英文的文档真源。
 

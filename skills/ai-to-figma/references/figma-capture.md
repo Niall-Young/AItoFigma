@@ -4,7 +4,7 @@
 
 Support only Figma Design URLs. Extract `fileKey` from `/design/<fileKey>/...` and convert a URL `node-id=1-2` to node ID `1:2`. Use a node only when the user explicitly designates it as the destination.
 
-If no target exists, call Figma `whoami`. Use the only plan automatically; if multiple plans are returned, ask the user to select. Load the available Figma create-file skill before `create_new_file`, create editor type `design`, and reuse the returned file key. Never store a plan key in the repository.
+The delivery mode must already be resolved through `target-resolution.md` before local work begins. Immediately before the first Figma write, call `whoami` again. For an existing target, require metadata/page access under the current identity. For a new target, require the submitted account identity and plan key to remain present, load the available Figma create-file skill before `create_new_file`, create editor type `design` in that plan's Drafts, and reuse the returned file key. If identity, plan, or access changed, stop and rerun the delivery-target gate. Never store account identifiers, plan keys, or file keys in the repository.
 
 ## Pre-capture
 

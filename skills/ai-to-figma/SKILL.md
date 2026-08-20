@@ -9,7 +9,7 @@ Turn a design brief or visual reference into validated static HTML, then capture
 
 ## Core contract
 
-1. Resolve the brief, reference role, target-file role, fidelity mode, and device before building.
+1. Resolve the brief, reference role, delivery target, fidelity mode, and device before creating the task workspace. Open the delivery-target chooser only for missing target fields. In Codex, insert it with the native `::codex-inline-vis` directive; do not substitute a `visualize` content reference or modal form.
 2. Scaffold `design.md` without creating `index.html`; inventory every non-text visual in the Visual Asset Plan and show the table to the user.
 3. Resolve every visual asset to `ready`, validate the plan, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
 4. Use static HTML, inline CSS, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; do not introduce React or a remote runtime.
@@ -21,7 +21,7 @@ Turn a design brief or visual reference into validated static HTML, then capture
 
 - **Brief:** required product/content intent unless the user explicitly requests a literal reconstruction.
 - **Reference:** optional screenshot, local image, or node-specific Figma URL used for reconstruction or visual-language extraction.
-- **Target:** optional Figma Design URL receiving the capture. If absent, resolve a plan at runtime and create a Design file.
+- **Target:** optional prompt input, but required before work begins. Use an explicitly designated Figma Design URL, or resolve the current Figma identity and plan for a new Design file through the delivery-target gate.
 - **Device:** `web` or `mobile`. Infer it only when the prompt or reference makes the class unambiguous.
 
 If one Figma URL could be either a reference or a target, ask which role it has. Never guess.
@@ -31,6 +31,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 ## Required references
 
 - Read [references/workflow.md](references/workflow.md) for the state machine and stop conditions.
+- Read [references/target-resolution.md](references/target-resolution.md) on every run before creating the task workspace.
 - Read [references/design-spec.md](references/design-spec.md) on every run before creating `design.md`.
 - Read [references/reference-modes.md](references/reference-modes.md) when a screenshot, image, or Figma frame is supplied.
 - Read [references/canvas-specs.md](references/canvas-specs.md) for the chosen device. Mobile output must include the complete iOS status bar and home-indicator structure.
@@ -53,6 +54,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
 - Do not claim delivery until the captured node or page has been reread and visually verified.
+- Do not create `.ai-to-figma/<slug>/` while the delivery target is unresolved or an account switch is pending.
 
 ## Bundled helpers
 
@@ -61,6 +63,7 @@ Resolve the directory containing this `SKILL.md` as `AI_TO_FIGMA_SKILL_DIR`. Use
 ```bash
 AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
 npm install --omit=dev --prefix "$AI_TO_FIGMA_SKILL_DIR"
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/render-target-chooser.mjs" --input /thread-visuals/target-state.json --output /thread-visuals/figma-target-chooser.html
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-design.mjs" --file .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/init-html.mjs" --dir .ai-to-figma/landing-page

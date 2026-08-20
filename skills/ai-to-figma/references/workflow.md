@@ -12,13 +12,19 @@ Choose one mode:
 - **Adaptation:** extract visual language, then create a new information architecture for the brief.
 - **Independent planning:** plan both structure and visual direction from the brief.
 
-## 2. Create the task workspace
+## 2. Resolve the delivery target
+
+Follow `target-resolution.md` before creating any task files. Reuse a valid explicitly designated Design target or a complete submitted chooser result. When target fields are missing, call Figma `whoami`, render the chooser with only those missing fields, insert it in the conversation through Codex's native `::codex-inline-vis` directive, and stop until the user submits it. If the current account is wrong, stop until the Figma connection has been switched and verified.
+
+Hard gate: the delivery mode and either a valid existing Design URL or a current account/plan for new-file creation must be explicit. Do not silently choose a plan, and do not create `.ai-to-figma/<slug>/` while this gate is open.
+
+## 3. Create the task workspace
 
 Run the bundled `scripts/scaffold.mjs` from the Skill directory with a stable slug and device. Work only inside the resulting `.ai-to-figma/<slug>/` directory. Never overwrite an existing task directory.
 
 The scaffold creates `design.md`, asset directories, and `validation-report.json`; it must not create `index.html`. Complete `design.md` using `references/design-spec.md` before HTML exists.
 
-## 3. Resolve assets
+## 4. Resolve assets
 
 Inventory every distinct non-text visual in the Visual Asset Plan before HTML implementation, including hero art, logos, photos, illustrations, avatars, thumbnails, generic icons, device-native visuals, and composition-significant CSS or inline SVG. Show the completed decision table to the user, then continue automatically unless an item is blocked.
 
@@ -26,29 +32,29 @@ Resolve first-party logos and identity-critical product media before deciding wh
 
 Hard gate: every row must be `ready`. Run `scripts/validate-design.mjs`, then `scripts/init-html.mjs`; never create HTML directly. If any row is `blocked`, stop and report the required user action.
 
-## 4. Build and review HTML
+## 5. Build and review HTML
 
 Follow `canvas-specs.md` and `html-authoring.md`. Mark each implementation with the matching `data-visual-id`. Run `scripts/validate-html.mjs` with both `--file` and `--design`, then run `scripts/serve-preview.mjs`, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, visual-plan mismatches, and visual mismatch before Figma work.
 
 Hard gate: do not request a capture while the local validation report has errors or the visual review is incomplete.
 
-## 5. Resolve the Figma target
+## 6. Revalidate the Figma target
 
-For an existing target, parse its Design file key and optional destination node. For a missing target, call Figma `whoami`; use a single available plan automatically, or ask the user to select when multiple plans exist. Load the Figma create-file guidance before creating a Design file.
+Call Figma `whoami` immediately before the first Figma write. For an existing target, parse its Design file key and optional destination node, then confirm the target metadata/page is accessible under the current identity. For a new target, require the submitted account identity and plan key to remain present in `whoami`; load the Figma create-file guidance and create the Design file in that plan's Drafts. If identity, plan, or access changed, stop and rerun only the delivery-target gate.
 
-Do not persist account identifiers, plan keys, or user-specific file keys in this skill.
+Do not persist account identifiers, plan keys, or user-specific file keys in this Skill or repository files.
 
-## 6. Capture
+## 7. Capture
 
 Record the target file’s top-level pages before capture. Request a new `generate_figma_design` capture ID, serve the local page with the returned snippet injected in-memory, and load it in a JavaScript-capable browser. Poll every five seconds, at most ten times.
 
 Each capture ID is single-use. Capture multiple artboards sequentially.
 
-## 7. Verify
+## 8. Verify
 
 Locate the output from the capture result or by diffing the page list. Read metadata and obtain a screenshot. Check dimensions, hierarchy, text, opaque backgrounds, image alpha, iOS chrome, and long-page completeness.
 
-## 8. Recover or finish
+## 9. Recover or finish
 
 On failure, diagnose the actual class before changing anything. Permit one targeted correction and one new capture ID. If the corrected attempt fails, stop. Preserve `design.md`, HTML, assets, server diagnostics, and the validation report.
 
