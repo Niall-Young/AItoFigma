@@ -14,7 +14,7 @@ Turn a design brief or visual reference into validated static HTML, then capture
 3. Resolve every visual asset to `ready`, validate the plan, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
 4. Use static HTML, inline CSS, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; do not introduce React or a remote runtime.
 5. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
-6. Use Figma MCP `generate_figma_design` as the delivery path. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
+6. Use Figma MCP `generate_figma_design` as the delivery path and open only the root-scoped `captureUrl` emitted by `scripts/serve-preview.mjs`. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
 7. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
 
 ## Input roles
@@ -53,6 +53,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
+- Do not capture `body`, `html`, or the browser viewport; capture only `[data-figma-capture-root]` through the URL emitted by `scripts/serve-preview.mjs`.
 - Do not claim delivery until the captured node or page has been reread and visually verified.
 - Do not create `.ai-to-figma/<slug>/` while the delivery target is unresolved or an account switch is pending.
 
@@ -70,6 +71,7 @@ node "$AI_TO_FIGMA_SKILL_DIR/scripts/init-html.mjs" --dir .ai-to-figma/landing-p
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-figma/landing-page/index.html --name home-1 --style regular --visual-id home-icon
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173 --inject-file /task-temp/capture-snippet.html --capture-id <capture-id> --capture-endpoint <capture-endpoint> --capture-delay 1000
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews
 ```

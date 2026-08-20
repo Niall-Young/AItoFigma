@@ -46,13 +46,13 @@ Do not persist account identifiers, plan keys, or user-specific file keys in thi
 
 ## 7. Capture
 
-Record the target file’s top-level pages before capture. Request a new `generate_figma_design` capture ID, serve the local page with the returned snippet injected in-memory, and load it in a JavaScript-capable browser. Poll every five seconds, at most ten times.
+Record the target file’s top-level pages before capture. Request a new `generate_figma_design` capture ID and save the returned snippet in the task workspace. Run `serve-preview.mjs` with `--inject-file`, `--capture-id`, and the exact returned `--capture-endpoint`; then open only the emitted `captureUrl` in a JavaScript-capable browser. That URL is fixed to `[data-figma-capture-root]`. Never assemble the hash manually or capture `body`, `html`, or the browser viewport. Poll every five seconds, at most ten times.
 
 Each capture ID is single-use. Capture multiple artboards sequentially.
 
 ## 8. Verify
 
-Locate the output from the capture result or by diffing the page list. Read metadata and obtain a screenshot. Check dimensions, hierarchy, text, opaque backgrounds, image alpha, iOS chrome, and long-page completeness.
+Locate the output from the capture result or by diffing the page list. Read metadata for the generated top-level node and obtain its screenshot. The top-level node itself must match the authored capture root's width and full height and directly contain the intended artboard hierarchy. A correctly sized nested child inside a larger viewport frame, blank wrapper, or auxiliary container is a failed capture. Check text, opaque backgrounds, image alpha, iOS chrome, and long-page completeness only after this top-level boundary passes.
 
 ## 9. Recover or finish
 

@@ -29,7 +29,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
 - 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
-- 本地预览通过后才创建一次性 Figma capture ID；写入后必须回读元数据和截图。
+- 本地预览通过后才创建一次性 Figma capture ID；捕获 URL 固定选择唯一的 `[data-figma-capture-root]`，不会把浏览器 viewport 或预览背景转成外层 Figma 框。写入后必须回读顶层节点的元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
 
 ### 快速开始
@@ -95,6 +95,20 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 
 `planned`、`resolving` 或 `blocked` 状态都不能通过资产门；找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
 
+Figma 捕获时，将工具返回的脚本保存到任务临时文件，并让预览服务生成唯一可用的元素级捕获 URL：
+
+```bash
+node skills/ai-to-figma/scripts/serve-preview.mjs \
+  --dir .ai-to-figma/landing-page \
+  --port 4173 \
+  --inject-file .ai-to-figma/landing-page/capture-snippet.html \
+  --capture-id <capture-id> \
+  --capture-endpoint <capture-endpoint> \
+  --capture-delay 1000
+```
+
+只打开命令输出的 `captureUrl`。该 URL 固定包含 `figmaselector=[data-figma-capture-root]`；验收时检查生成的顶层节点本身是否等于目标画板尺寸，不能用尺寸正确的内部子节点掩盖外层 viewport 框。
+
 ### 项目结构
 
 - [AGENTS.md](AGENTS.md)：仓库内容边界与维护约束。
@@ -150,7 +164,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
 - Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
 - Generated transparent assets start as isolated subjects on pure white by default; near-white subjects use pure green or magenta before local removal and alpha validation.
-- Creates a single-use Figma capture ID only after local preview passes, then reads back metadata and screenshots after writing.
+- Creates a single-use Figma capture ID only after local preview passes. The capture URL is fixed to the one `[data-figma-capture-root]`, so the browser viewport and preview background cannot become an outer Figma frame. After writing, it reads back metadata and a screenshot for the generated top-level node.
 - The first release supports Figma Design only, not FigJam, Slides, or Make.
 
 ### Quick Start
@@ -215,6 +229,20 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 ```
 
 Rows in `planned`, `resolving`, or `blocked` cannot pass the asset gate. Missing identity-critical originals or failed asset processing stops the workflow before HTML is generated.
+
+For Figma capture, save the returned script in the task workspace and let the preview server generate the only valid element-scoped capture URL:
+
+```bash
+node skills/ai-to-figma/scripts/serve-preview.mjs \
+  --dir .ai-to-figma/landing-page \
+  --port 4173 \
+  --inject-file .ai-to-figma/landing-page/capture-snippet.html \
+  --capture-id <capture-id> \
+  --capture-endpoint <capture-endpoint> \
+  --capture-delay 1000
+```
+
+Open only the emitted `captureUrl`. It always contains `figmaselector=[data-figma-capture-root]`. Verification checks that the generated top-level node itself matches the target artboard dimensions; a correctly sized descendant cannot hide a viewport-sized wrapper.
 
 ### Project Structure
 

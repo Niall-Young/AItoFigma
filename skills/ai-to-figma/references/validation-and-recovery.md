@@ -22,7 +22,7 @@ Confirm each HTML asset matches a `ready` row in `design.md`. Compare first-part
 
 ## Figma checks
 
-Use metadata to confirm the output node/page and hierarchy. Use a screenshot to verify natural dimensions, text, image placement, background retention, iOS chrome, long-page height, and transparent edges. A successful capture status without these checks is pending, not complete.
+Use metadata to confirm the generated top-level node/page and hierarchy. The top-level node itself must have the capture root's natural width and full height and directly contain the intended artboard; reject browser-sized wrappers, blank trailing containers, and any result that passes only after selecting a nested child. Use a screenshot of that same top-level node to verify text, image placement, background retention, iOS chrome, long-page height, and transparent edges. A successful capture status without these checks is pending, not complete.
 
 ## Failure classes
 
@@ -32,6 +32,7 @@ Use metadata to confirm the output node/page and hierarchy. Use a screenshot to 
 - missing font or asset load failure;
 - capture timeout or 50 MB payload limit;
 - capture completion without a locatable output;
+- capture completion with a viewport-sized outer frame or auxiliary blank container;
 - local-to-Figma visual mismatch;
 - invalid alpha or identity drift.
 
