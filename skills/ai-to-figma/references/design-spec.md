@@ -12,6 +12,7 @@ The spec is an implementation contract, not brainstorming notes.
 - Web or mobile canvas and any explicit override.
 - Section order and component hierarchy.
 - Color roles, typography, spacing, radii, borders, shadows, and background layers.
+- MingCute package version, icon names, and Regular/Filled state mappings.
 - Visible copy and required states.
 - iOS status-bar and home-indicator colors for mobile.
 - Asset provenance and transparency requirements.
@@ -38,3 +39,18 @@ Create one record per non-generic image:
 ```
 
 Do not mark an asset passed until the exact file referenced by HTML has been inspected. Generated-image chat previews and files outside the task workspace are not final assets.
+
+## Icon record
+
+Use MingCute Core for generic interface icons and record the exact authoring inputs:
+
+```markdown
+- Library: MingCute Core
+- Package version:
+- Default style: regular
+- Icons:
+  - <semantic role>: <icon-name> — regular | filled | regular → filled
+- Exceptions: device-native system chrome | official brand asset | none
+```
+
+Do not list logos, product marks, people, or avatars as MingCute icons.

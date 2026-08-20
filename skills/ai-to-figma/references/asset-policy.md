@@ -36,7 +36,7 @@ Preserve the source under `assets/originals/`. Create optimized or transparent d
 
 ## Code-native visuals
 
-Build UI components, generic icons, charts, status bars, gradients, grids, badges, dividers, simple geometric texture, and ordinary text in HTML/CSS/inline SVG. Do not call image generation for them.
+Build UI components, charts, status bars, gradients, grids, badges, dividers, simple geometric texture, and ordinary text in HTML/CSS/inline SVG. Build generic product-interface icons with MingCute Core according to `icon-system.md`. Do not call image generation for them.
 
 ## Generated subjects
 

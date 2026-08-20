@@ -36,6 +36,14 @@
 - Icon treatment:
 - Image treatment:
 
+## Icons
+- Library: MingCute Core
+- Package version: {{MINGCUTE_VERSION}}
+- Default style: regular
+- Icons:
+  - <semantic role>: <icon-name> — regular | filled | regular → filled
+- Exceptions: none
+
 ## Content
 - Visible copy:
 - Inferred or provisional copy:

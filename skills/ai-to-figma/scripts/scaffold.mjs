@@ -88,16 +88,22 @@ async function main() {
     mkdir(path.join(taskDir, "assets", "final"), { recursive: true }),
   ]);
 
-  const [htmlTemplate, specTemplate] = await Promise.all([
+  const [htmlTemplate, specTemplate, runtimeManifest] = await Promise.all([
     readFile(path.join(assetDir, "capture-shell.html"), "utf8"),
     readFile(path.join(assetDir, "design-spec-template.md"), "utf8"),
+    readFile(path.resolve(scriptDir, "..", "package.json"), "utf8").then(JSON.parse),
   ]);
+  const mingcuteVersion = runtimeManifest.dependencies?.["@mingcute/svg"];
+  if (!/^\d+\.\d+\.\d+$/.test(mingcuteVersion || "")) {
+    throw new Error("@mingcute/svg must be pinned to an exact version in the Skill package.json");
+  }
 
   const common = {
     TITLE: title,
     DEVICE: device,
     WIDTH: width,
     MIN_HEIGHT: minHeight,
+    MINGCUTE_VERSION: mingcuteVersion,
   };
   const html = replaceTokens(htmlTemplate, {
     ...common,

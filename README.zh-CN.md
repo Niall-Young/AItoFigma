@@ -14,6 +14,7 @@
 - iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
 - 先写 `design.md`，再实现单入口 `index.html`。
+- 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
 - 本地预览通过后才创建一次性 Figma capture ID；写入后必须回读元数据和截图。
@@ -25,7 +26,7 @@
 
 - Codex Skills 运行环境。
 - 已连接并具有写权限的 Figma MCP。
-- Node.js，用于脚手架、预览服务和 HTML 校验。
+- Node.js 与 npm，用于脚手架、MingCute 图标内联、预览服务和 HTML 校验。
 - Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
 
 ### 安装 Skill
@@ -43,7 +44,13 @@ ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.cod
 python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
 ```
 
-HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行 `npm install`。
+安装固定版本的 MingCute 作者期 SVG 依赖：
+
+```bash
+npm install --omit=dev --prefix skills/ai-to-figma
+```
+
+该依赖只供 Skill 将图标内联进 HTML；最终页面不包含 npm import、图标字体或网络图标请求。
 
 ## 使用方法
 
@@ -71,6 +78,7 @@ HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行
 - [`skills/ai-to-figma/references/`](skills/ai-to-figma/references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
 - [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/)：捕获 HTML 骨架和 `design.md` 模板。
 - [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/)：Skill 运行所需的脚手架、预览、校验和图片处理工具。
+- [`skills/ai-to-figma/package.json`](skills/ai-to-figma/package.json)：固定版本的 MingCute 作者期依赖。
 - [README.md](README.md)：包含完整中文与英文的文档真源。
 
 ## 维护与校验
@@ -90,4 +98,4 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 
 ## 许可证
 
-本项目使用 MIT License，版权主体为 AItoFigma contributors，详见 [LICENSE](LICENSE)。
+本项目使用 MIT License，版权主体为 AItoFigma contributors，详见 [LICENSE](LICENSE)。MingCute Core 图标使用 Apache License 2.0，许可文本随 Skill 一并保留。

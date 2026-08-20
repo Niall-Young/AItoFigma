@@ -34,6 +34,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Read [references/reference-modes.md](references/reference-modes.md) when a screenshot, image, or Figma frame is supplied.
 - Read [references/canvas-specs.md](references/canvas-specs.md) for the chosen device. Mobile output must include the complete iOS status bar and home-indicator structure.
 - Read [references/asset-policy.md](references/asset-policy.md) when the design contains logos, product identity, photos, illustrations, avatars, mascots, or thumbnails.
+- Read [references/icon-system.md](references/icon-system.md) whenever the design contains generic interface icons.
 - Read [references/transparent-assets.md](references/transparent-assets.md) whenever an asset needs transparency or image generation.
 - Read [references/html-authoring.md](references/html-authoring.md) before writing HTML.
 - Read [references/figma-capture.md](references/figma-capture.md) immediately before any Figma write.
@@ -46,6 +47,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not regenerate an identity-critical product, person, package, or mascot and present it as the original.
 - Do not use an unvalidated transparent asset.
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
+- Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
 - Do not claim delivery until the captured node or page has been reread and visually verified.
 
@@ -55,7 +57,9 @@ Resolve the directory containing this `SKILL.md` as `AI_TO_FIGMA_SKILL_DIR`. Use
 
 ```bash
 AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
+npm install --omit=dev --prefix "$AI_TO_FIGMA_SKILL_DIR"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-figma/landing-page/index.html --name home-1 --style regular
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png

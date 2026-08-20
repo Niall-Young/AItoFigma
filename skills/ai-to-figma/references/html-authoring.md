@@ -14,7 +14,7 @@ Do not use React, external scripts, CDN styles, remote fonts, icon fonts, SVG sp
 
 Represent critical backgrounds as actual elements or opaque container fills. Do not rely on a pseudo-element, transparent gradient, blend mode, backdrop filter, or shadow as the only source of a visible region.
 
-Use real HTML text and controls. Use inline SVG for generic icons. Use local `<img>` elements for approved bitmap and brand assets. Add shadows to transparent subjects with CSS, not inside the image.
+Use real HTML text and controls. Use MingCute Core inline SVG for generic icons and follow `icon-system.md`; do not hand-copy framework components into the page. Use local `<img>` elements for approved bitmap and brand assets. Add shadows to transparent subjects with CSS, not inside the image.
 
 Keep repeated elements maintainable with semantic markup, shared classes, and small deterministic template functions where useful. Do not add a framework for component organization.
 

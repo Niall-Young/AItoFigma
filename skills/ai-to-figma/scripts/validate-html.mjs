@@ -30,6 +30,39 @@ function hasDimension(html, property, pixels) {
   return direct.test(html) || variable.test(html);
 }
 
+function iconDependencyErrors(html) {
+  const errors = [];
+  const unresolved = [
+    /<!--\s*mingcute:(?:regular|filled):[a-z0-9-]+\s*-->/i,
+    /\{\{\s*MINGCUTE(?:_ICON)?[^}]*\}\}/i,
+    /\bdata-mingcute-(?:icon-)?slot\b/i,
+  ];
+  if (unresolved.some((expression) => expression.test(html))) {
+    errors.push("Unresolved MingCute icon placeholder detected; inline it before capture");
+  }
+
+  if (/@mingcute\/(?:react|vue|react-native|svelte|solid|vanilla|web-components|font|svg|icons)\b/i.test(html)) {
+    errors.push("MingCute package imports are authoring-only; final HTML must contain inline SVG");
+  }
+  if (/<[A-Z][A-Za-z0-9]*(?:Regular|Filled|Icon)\b/.test(html)) {
+    errors.push("Framework icon component detected; final HTML must contain inline SVG");
+  }
+  if (/<i\b[^>]*\bclass=["'][^"']*\b(?:mgc|iconfont|material-icons|fa[srlbd]?)\b/i.test(html)
+    || /@font-face[\s\S]*?(?:mingcute|iconfont|fontawesome|material[ -]?icons)/i.test(html)) {
+    errors.push("Icon font detected; use MingCute inline SVG");
+  }
+  if (/<(?:script|link)\b[^>]*(?:src|href)=["'][^"']*(?:mingcute|lucide|heroicons?|font-?awesome|iconify|material-icons|remixicon|bootstrap-icons|phosphor|tabler-icons?)[^"']*["']/i.test(html)
+    || /<svg\b[^>]*\bclass=["'][^"']*\b(?:lucide|heroicon|iconify|phosphor|tabler)\b/i.test(html)) {
+    errors.push("External or mixed generic icon library detected; use MingCute Core only");
+  }
+  if (/<use\b/i.test(html)) errors.push("SVG sprites are not allowed; inline each complete MingCute SVG");
+  if (/<(?:image|feImage)\b[^>]*\b(?:href|xlink:href)=["'](?!data:|#)[^"']+["']/i.test(html)
+    || /<(?:object|embed)\b[^>]*(?:data|src)=["'][^"']+\.svg(?:[?#][^"']*)?["']/i.test(html)) {
+    errors.push("External SVG dependency detected; inline self-contained SVG content");
+  }
+  return errors;
+}
+
 async function localAssetErrors(html, htmlPath) {
   const errors = [];
   const directory = path.dirname(htmlPath);
@@ -61,6 +94,7 @@ async function validate(file, device) {
   if (/<link\b[^>]*\bhref=["']https?:/i.test(html)) errors.push("Remote stylesheet or font dependency is not allowed");
   if (/<(?:img|source)\b[^>]*\b(?:src|srcset)=["']https?:/i.test(html)) errors.push("Remote image dependency is not allowed; localize assets first");
   if (/\b(?:react|vue|angular)(?:\.production)?(?:\.min)?\.js\b/i.test(html)) errors.push("Framework runtime detected; use static HTML and native JavaScript");
+  errors.push(...iconDependencyErrors(html));
 
   if (!/\.capture-root\s*\{[\s\S]*?background(?:-color)?\s*:\s*(?!transparent\b)[^;]+;/i.test(html)) {
     errors.push("Capture root needs an explicit opaque background declaration");
