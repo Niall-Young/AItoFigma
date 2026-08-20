@@ -1,0 +1,40 @@
+# Validation and recovery
+
+## Local structural checks
+
+- One capture root exists.
+- Web is 1440 px wide and at least 900 px high unless explicitly overridden.
+- Mobile is 375 px wide and at least 812 px high.
+- Mobile has exactly one status bar, content region, home area, and home indicator with the required measurements.
+- The root and every critical band have visible opaque fills.
+- Every local asset exists and every image loads.
+- No required content depends on a remote runtime.
+
+## Local visual checks
+
+Inspect the exact-width full-page render. Check visual hierarchy, fidelity mode, line wrapping, clipped text, overlap, horizontal overflow, missing backgrounds, broken icons, blank images, and long-page completion. Confirm the iOS foreground colors contrast with their actual top and bottom backgrounds.
+
+## Asset checks
+
+Confirm each HTML asset matches a passed record in `design.md`. Compare first-party logo versions with the reference. For alpha assets, inspect white, black, checkerboard, and real-background composites. Reject background rectangles, halos, key-color spill, cropped subjects, unintended transparent holes, or baked shadows.
+
+## Figma checks
+
+Use metadata to confirm the output node/page and hierarchy. Use a screenshot to verify natural dimensions, text, image placement, background retention, iOS chrome, long-page height, and transparent edges. A successful capture status without these checks is pending, not complete.
+
+## Failure classes
+
+- reference or official-asset access failure;
+- Figma authentication, plan, permission, or target-node failure;
+- local server or browser execution failure;
+- missing font or asset load failure;
+- capture timeout or 50 MB payload limit;
+- capture completion without a locatable output;
+- local-to-Figma visual mismatch;
+- invalid alpha or identity drift.
+
+## Recovery
+
+Stop on an error and identify its class. Preserve existing successful artifacts. Make one targeted correction supported by diagnostics, request a new capture ID, and retry once. Do not reuse the first ID or make speculative repeated writes.
+
+After a second failure, stop. Return the exact error, completed local artifacts, diagnostics, target file URL when available, and the next human action. Never describe a blocked handoff as successful.

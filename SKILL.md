@@ -1,0 +1,64 @@
+---
+name: ai-to-figma
+description: Plan web or iOS mobile interfaces from screenshots, Figma frame references, or a product brief; build capture-safe static HTML; prepare official and transparent visual assets; and push the rendered result into a Figma Design file with Figma MCP code-to-canvas. Use when a user asks to design, recreate, reference, or independently plan a screen and deliver it directly to Figma.
+---
+
+# AI to Figma
+
+Turn a design brief or visual reference into validated static HTML, then capture that HTML into an editable Figma Design file.
+
+## Core contract
+
+1. Resolve the brief, reference role, target-file role, fidelity mode, and device before building.
+2. Create `design.md` before `index.html`; keep the spec synchronized with implementation changes.
+3. Use static HTML, inline CSS, and only small amounts of native JavaScript. Do not introduce React or a remote runtime.
+4. Validate the rendered page locally before requesting a Figma capture.
+5. Use Figma MCP `generate_figma_design` as the delivery path. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
+6. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
+
+## Input roles
+
+- **Brief:** required product/content intent unless the user explicitly requests a literal reconstruction.
+- **Reference:** optional screenshot, local image, or node-specific Figma URL used for reconstruction or visual-language extraction.
+- **Target:** optional Figma Design URL receiving the capture. If absent, resolve a plan at runtime and create a Design file.
+- **Device:** `web` or `mobile`. Infer it only when the prompt or reference makes the class unambiguous.
+
+If one Figma URL could be either a reference or a target, ask which role it has. Never guess.
+
+Interpret “recreate”, “restore”, “1:1”, or equivalent language as reconstruction. Interpret “inspired by”, “reference”, or equivalent language as visual-language adaptation. Otherwise plan the interface from the brief.
+
+## Required references
+
+- Read [references/workflow.md](references/workflow.md) for the state machine and stop conditions.
+- Read [references/design-spec.md](references/design-spec.md) on every run before creating `design.md`.
+- Read [references/reference-modes.md](references/reference-modes.md) when a screenshot, image, or Figma frame is supplied.
+- Read [references/canvas-specs.md](references/canvas-specs.md) for the chosen device. Mobile output must include the complete iOS status bar and home-indicator structure.
+- Read [references/asset-policy.md](references/asset-policy.md) when the design contains logos, product identity, photos, illustrations, avatars, mascots, or thumbnails.
+- Read [references/transparent-assets.md](references/transparent-assets.md) whenever an asset needs transparency or image generation.
+- Read [references/html-authoring.md](references/html-authoring.md) before writing HTML.
+- Read [references/figma-capture.md](references/figma-capture.md) immediately before any Figma write.
+- Read [references/validation-and-recovery.md](references/validation-and-recovery.md) before final verification or after any failure.
+
+## Hard prohibitions
+
+- Do not crop a UI reference screenshot into final asset files.
+- Do not generate, invent, or approximately redraw an existing brand or product logo.
+- Do not regenerate an identity-critical product, person, package, or mascot and present it as the original.
+- Do not use an unvalidated transparent asset.
+- Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
+- Do not send unreviewed HTML to Figma.
+- Do not claim delivery until the captured node or page has been reread and visually verified.
+
+## Bundled helpers
+
+Use the bundled scripts instead of recreating their mechanics:
+
+```bash
+node scripts/scaffold.mjs --device web --slug landing-page
+node scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web
+node scripts/serve-preview.mjs --dir .ai-to-figma/landing-page --port 4173
+python3 scripts/remove-solid-background.py --input source.png --out subject-transparent.png
+python3 scripts/validate-alpha.py --input subject-transparent.png --preview-dir alpha-previews
+```
+
+The generated task directory, Figma URL, verification result, asset provenance, and remaining limitations are required final outputs.

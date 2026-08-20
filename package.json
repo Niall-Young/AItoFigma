@@ -1,0 +1,11 @@
+{
+  "name": "ai-to-figma-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:node && npm run test:image",
+    "test:node": "node --test tests/*.test.mjs",
+    "test:image": "python3 tests/image-assets.test.py"
+  }
+}

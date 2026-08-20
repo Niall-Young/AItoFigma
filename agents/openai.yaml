@@ -1,0 +1,12 @@
+interface:
+  display_name: "AI to Figma"
+  short_description: "Plan HTML screens and capture them directly into Figma"
+  default_prompt: "Use $ai-to-figma to plan a screen, build capture-safe HTML, and send it into Figma."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "figma"
+      description: "Figma MCP server for reference inspection, file creation, code-to-canvas capture, and verification"
+      transport: "streamable_http"
+      url: "https://mcp.figma.com/mcp"

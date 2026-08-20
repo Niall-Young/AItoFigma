@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+
+import { access, readFile } from "node:fs/promises";
+import path from "node:path";
+
+function parseArgs(argv) {
+  const values = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith("--")) throw new Error(`Unexpected argument: ${arg}`);
+    if (arg === "--json") {
+      values.json = true;
+      continue;
+    }
+    const value = argv[i + 1];
+    if (!value || value.startsWith("--")) throw new Error(`Missing value for ${arg}`);
+    values[arg.slice(2)] = value;
+    i += 1;
+  }
+  return values;
+}
+
+function countMatches(source, expression) {
+  return [...source.matchAll(expression)].length;
+}
+
+function hasDimension(html, property, pixels) {
+  const direct = new RegExp(`${property}\\s*:\\s*${pixels}px`, "i");
+  const variable = new RegExp(`--canvas-${property.replace("min-", "min-")}\\s*:\\s*${pixels}px`, "i");
+  return direct.test(html) || variable.test(html);
+}
+
+async function localAssetErrors(html, htmlPath) {
+  const errors = [];
+  const directory = path.dirname(htmlPath);
+  const regex = /<(?:img|source)\b[^>]*\b(?:src|srcset)=["']([^"']+)["']/gi;
+  for (const match of html.matchAll(regex)) {
+    for (const candidate of match[1].split(",").map((part) => part.trim().split(/\s+/)[0])) {
+      if (!candidate || /^(?:data:|https?:|#)/i.test(candidate)) continue;
+      const clean = candidate.split(/[?#]/)[0];
+      try {
+        await access(path.resolve(directory, clean));
+      } catch {
+        errors.push(`Missing local asset: ${candidate}`);
+      }
+    }
+  }
+  return errors;
+}
+
+async function validate(file, device) {
+  const htmlPath = path.resolve(file);
+  const html = await readFile(htmlPath, "utf8");
+  const errors = [];
+  const warnings = [];
+
+  const rootCount = countMatches(html, /\bdata-figma-capture-root(?:\s|=|>)/gi);
+  if (rootCount !== 1) errors.push(`Expected exactly one data-figma-capture-root, found ${rootCount}`);
+
+  if (/<script\b[^>]*\bsrc=["']https?:/i.test(html)) errors.push("Remote script dependency is not allowed");
+  if (/<link\b[^>]*\bhref=["']https?:/i.test(html)) errors.push("Remote stylesheet or font dependency is not allowed");
+  if (/<(?:img|source)\b[^>]*\b(?:src|srcset)=["']https?:/i.test(html)) errors.push("Remote image dependency is not allowed; localize assets first");
+  if (/\b(?:react|vue|angular)(?:\.production)?(?:\.min)?\.js\b/i.test(html)) errors.push("Framework runtime detected; use static HTML and native JavaScript");
+
+  if (!/\.capture-root\s*\{[\s\S]*?background(?:-color)?\s*:\s*(?!transparent\b)[^;]+;/i.test(html)) {
+    errors.push("Capture root needs an explicit opaque background declaration");
+  }
+
+  if (device === "web") {
+    if (!hasDimension(html, "width", 1440)) errors.push("Web canvas must declare width: 1440px");
+    if (!hasDimension(html, "min-height", 900)) errors.push("Web canvas must declare min-height: 900px");
+  } else if (device === "mobile") {
+    if (!hasDimension(html, "width", 375)) errors.push("Mobile canvas must declare width: 375px");
+    if (!hasDimension(html, "min-height", 812)) errors.push("Mobile canvas must declare min-height: 812px");
+    const required = [
+      ["data-ios-status-bar", 1],
+      ["data-ios-content", 1],
+      ["data-ios-home-area", 1],
+      ["data-ios-home-indicator", 1],
+    ];
+    for (const [attribute, expected] of required) {
+      const count = countMatches(html, new RegExp(`\\b${attribute}(?:\\s|=|>)`, "gi"));
+      if (count !== expected) errors.push(`Expected exactly ${expected} ${attribute}, found ${count}`);
+    }
+    if (!/--ios-status-height\s*:\s*44px/i.test(html)) errors.push("iOS status height must be 44px");
+    if (!/--ios-content-min-height\s*:\s*734px/i.test(html)) errors.push("iOS content minimum height must be 734px");
+    if (!/--ios-home-height\s*:\s*34px/i.test(html)) errors.push("iOS home area height must be 34px");
+    if (!/\[data-ios-home-indicator\][\s\S]*?width\s*:\s*134px[\s\S]*?height\s*:\s*5px/i.test(html)) {
+      errors.push("iOS home indicator must declare 134px × 5px");
+    }
+    if (/\[data-ios-(?:status-bar|home-area)\][\s\S]*?position\s*:\s*(?:fixed|sticky)/i.test(html)) {
+      errors.push("iOS system chrome must not be fixed or sticky in a long capture");
+    }
+  } else {
+    errors.push("Device must be web or mobile");
+  }
+
+  errors.push(...await localAssetErrors(html, htmlPath));
+  if (!/document\.fonts\s*\?\s*document\.fonts\.ready|document\.fonts\.ready/i.test(html)) {
+    warnings.push("No explicit document.fonts.ready capture gate found");
+  }
+
+  return { valid: errors.length === 0, file: htmlPath, device, errors, warnings };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.file) throw new Error("--file is required");
+  if (!args.device) throw new Error("--device is required");
+  const result = await validate(args.file, args.device);
+  if (args.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  else {
+    for (const error of result.errors) process.stderr.write(`ERROR: ${error}\n`);
+    for (const warning of result.warnings) process.stderr.write(`WARN: ${warning}\n`);
+    process.stdout.write(result.valid ? "HTML validation passed\n" : "HTML validation failed\n");
+  }
+  if (!result.valid) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+});

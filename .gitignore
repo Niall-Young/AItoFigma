@@ -1,0 +1,6 @@
+.DS_Store
+.ai-to-figma/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
