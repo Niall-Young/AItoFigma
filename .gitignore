@@ -1,5 +1,6 @@
 .DS_Store
 .ai-to-figma/
+.playwright-cli/
 __pycache__/
 *.pyc
 .pytest_cache/
