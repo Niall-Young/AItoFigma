@@ -25,22 +25,22 @@
 
 - Codex Skills 运行环境。
 - 已连接并具有写权限的 Figma MCP。
-- Node.js，用于脚手架、预览服务、HTML 校验和测试。
+- Node.js，用于脚手架、预览服务和 HTML 校验。
 - Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
 
 ### 安装 Skill
 
-仓库根目录就是 Skill 真源。将绝对路径替换为本机仓库路径：
+Skill 真源位于 `skills/ai-to-figma/`。将绝对路径替换为本机仓库路径：
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
 需要处理透明图片时安装 Pillow：
 
 ```bash
-python3 -m pip install -r requirements-image.txt
+python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
 ```
 
 HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行 `npm install`。
@@ -61,27 +61,25 @@ HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行
 使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
-更多场景见 [examples/prompts.md](examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
+更多场景见 [skills/ai-to-figma/examples/prompts.md](skills/ai-to-figma/examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
 ## 项目结构
 
-- [SKILL.md](SKILL.md)：触发、路由、硬规则和停止条件。
-- [`references/`](references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
-- [`assets/`](assets/)：捕获 HTML 骨架和 `design.md` 模板。
-- [`scripts/`](scripts/)：脚手架、预览、HTML 校验、纯色去底和 alpha 校验。
-- [`tests/`](tests/)：Node 与 Python 自动测试。
+- [AGENTS.md](AGENTS.md)：仓库内容边界与维护约束。
+- [`skills/ai-to-figma/`](skills/ai-to-figma/)：完整、可独立安装的 Skill 真源。
+- [skills/ai-to-figma/SKILL.md](skills/ai-to-figma/SKILL.md)：触发、路由、硬规则和停止条件。
+- [`skills/ai-to-figma/references/`](skills/ai-to-figma/references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
+- [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/)：捕获 HTML 骨架和 `design.md` 模板。
+- [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/)：Skill 运行所需的脚手架、预览、校验和图片处理工具。
 - [README.md](README.md)：包含完整中文与英文的文档真源。
 
-## 开发与验证
+## 维护与校验
 
 ```bash
-npm test
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/ai-to-figma
 ```
 
-当前仓库验证覆盖 Web/iOS 脚手架、iOS 系统栏、远程依赖拒绝、预览时临时注入、纯白/纯绿/纯洋红去底、封闭孔洞去底、alpha 安全距离和原文件保护。
-
-真实端到端验证会新建 Figma Design 测试文件，并分别捕获 Web 页面和完整 iOS 长页面。Capture ID 只能使用一次；测试文件不会自动删除。
+冒烟测试、临时 fixture、生成预览与真实端到端捕获都属于本地验证内容，统一放在已忽略的 `.ai-to-figma/`，不作为项目或 Skill 内容提交。真实端到端验证可能新建 Figma Design 测试文件；Capture ID 只能使用一次，测试文件不会自动删除。
 
 ## 限制与故障边界
 

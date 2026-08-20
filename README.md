@@ -34,22 +34,22 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 
 - Codex Skills 运行环境。
 - 已连接并具有写权限的 Figma MCP。
-- Node.js，用于脚手架、预览服务、HTML 校验和测试。
+- Node.js，用于脚手架、预览服务和 HTML 校验。
 - Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
 
 #### 安装 Skill
 
-仓库根目录就是 Skill 真源。将绝对路径替换为本机仓库路径：
+Skill 真源位于 `skills/ai-to-figma/`。将绝对路径替换为本机仓库路径：
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
 需要处理透明图片时安装 Pillow：
 
 ```bash
-python3 -m pip install -r requirements-image.txt
+python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
 ```
 
 HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行 `npm install`。
@@ -70,27 +70,25 @@ HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行
 使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
-更多场景见 [examples/prompts.md](examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
+更多场景见 [skills/ai-to-figma/examples/prompts.md](skills/ai-to-figma/examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
 ### 项目结构
 
-- [SKILL.md](SKILL.md)：触发、路由、硬规则和停止条件。
-- [`references/`](references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
-- [`assets/`](assets/)：捕获 HTML 骨架和 `design.md` 模板。
-- [`scripts/`](scripts/)：脚手架、预览、HTML 校验、纯色去底和 alpha 校验。
-- [`tests/`](tests/)：Node 与 Python 自动测试。
+- [AGENTS.md](AGENTS.md)：仓库内容边界与维护约束。
+- [`skills/ai-to-figma/`](skills/ai-to-figma/)：完整、可独立安装的 Skill 真源。
+- [skills/ai-to-figma/SKILL.md](skills/ai-to-figma/SKILL.md)：触发、路由、硬规则和停止条件。
+- [`skills/ai-to-figma/references/`](skills/ai-to-figma/references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
+- [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/)：捕获 HTML 骨架和 `design.md` 模板。
+- [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/)：Skill 运行所需的脚手架、预览、校验和图片处理工具。
 - [README.zh-CN.md](README.zh-CN.md)：独立中文阅读版本；根 README 是双语真源。
 
-### 开发与验证
+### 维护与校验
 
 ```bash
-npm test
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/ai-to-figma
 ```
 
-当前仓库验证覆盖 Web/iOS 脚手架、iOS 系统栏、远程依赖拒绝、预览时临时注入、纯白/纯绿/纯洋红去底、封闭孔洞去底、alpha 安全距离和原文件保护。
-
-真实端到端验证会新建 Figma Design 测试文件，并分别捕获 Web 页面和完整 iOS 长页面。Capture ID 只能使用一次；测试文件不会自动删除。
+冒烟测试、临时 fixture、生成预览与真实端到端捕获都属于本地验证内容，统一放在已忽略的 `.ai-to-figma/`，不作为项目或 Skill 内容提交。真实端到端验证可能新建 Figma Design 测试文件；Capture ID 只能使用一次，测试文件不会自动删除。
 
 ### 限制与故障边界
 
@@ -133,22 +131,22 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 
 - A Codex Skills runtime.
 - A connected Figma MCP account with write access.
-- Node.js for scaffolding, preview serving, HTML validation, and tests.
+- Node.js for scaffolding, preview serving, and HTML validation.
 - Python 3; only background removal and alpha validation require `Pillow>=10.0.0`.
 
 #### Install the Skill
 
-The repository root is the Skill source of truth. Replace the absolute path with the local repository path:
+The Skill source of truth is `skills/ai-to-figma/`. Replace the absolute path with the local repository path:
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
 Install Pillow only when transparent-image processing is needed:
 
 ```bash
-python3 -m pip install -r requirements-image.txt
+python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
 ```
 
 The HTML scaffold and preview server have no third-party Node dependencies, so `npm install` is not required.
@@ -169,27 +167,25 @@ Use $ai-to-figma to reconstruct this screenshot as a 375px iOS page with a compl
 Use $ai-to-figma to treat this Figma frame as a visual-language reference, replan an onboarding page, and create a new Figma Design file for the result.
 ```
 
-See [examples/prompts.md](examples/prompts.md) for more scenarios. Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
+See [skills/ai-to-figma/examples/prompts.md](skills/ai-to-figma/examples/prompts.md) for more scenarios. Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
 
 ### Project Structure
 
-- [SKILL.md](SKILL.md): triggers, routing, hard rules, and stop conditions.
-- [`references/`](references/): workflow, canvas, asset, HTML, Figma capture, and recovery specifications.
-- [`assets/`](assets/): capture-safe HTML shell and `design.md` template.
-- [`scripts/`](scripts/): scaffolding, preview, HTML validation, solid-background removal, and alpha validation.
-- [`tests/`](tests/): Node and Python automated tests.
+- [AGENTS.md](AGENTS.md): repository content boundaries and maintenance constraints.
+- [`skills/ai-to-figma/`](skills/ai-to-figma/): the complete, independently installable Skill source of truth.
+- [skills/ai-to-figma/SKILL.md](skills/ai-to-figma/SKILL.md): triggers, routing, hard rules, and stop conditions.
+- [`skills/ai-to-figma/references/`](skills/ai-to-figma/references/): workflow, canvas, asset, HTML, Figma capture, and recovery specifications.
+- [`skills/ai-to-figma/assets/`](skills/ai-to-figma/assets/): capture-safe HTML shell and `design.md` template.
+- [`skills/ai-to-figma/scripts/`](skills/ai-to-figma/scripts/): Skill runtime tools for scaffolding, preview, validation, and image processing.
 - [README.zh-CN.md](README.zh-CN.md): standalone Chinese reading version; the root README is the bilingual source of truth.
 
-### Development and Verification
+### Maintenance and Validation
 
 ```bash
-npm test
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/ai-to-figma
 ```
 
-Repository tests cover Web/iOS scaffolds, iOS system chrome, remote-dependency rejection, temporary preview injection, pure-white/green/magenta background removal, enclosed-hole removal, alpha safety distance, and source-file protection.
-
-Real end-to-end verification creates a Figma Design test file and captures one Web page plus one complete iOS long page. Capture IDs are single-use, and the test file is not deleted automatically.
+Smoke tests, temporary fixtures, generated previews, and real end-to-end captures are local validation material. Keep them in the ignored `.ai-to-figma/` directory rather than committing them as project or Skill content. Real end-to-end verification may create a Figma Design test file; capture IDs are single-use, and the test file is not deleted automatically.
 
 ### Limits and Failure Boundaries
 

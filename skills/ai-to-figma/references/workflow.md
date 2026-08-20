@@ -14,7 +14,7 @@ Choose one mode:
 
 ## 2. Create the task workspace
 
-Run `scripts/scaffold.mjs` with a stable slug and device. Work only inside the resulting `.ai-to-figma/<slug>/` directory. Never overwrite an existing task directory.
+Run the bundled `scripts/scaffold.mjs` from the Skill directory with a stable slug and device. Work only inside the resulting `.ai-to-figma/<slug>/` directory. Never overwrite an existing task directory.
 
 Complete `design.md` using `references/design-spec.md` before editing `index.html`.
 
@@ -26,7 +26,7 @@ Hard gate: every final image must have provenance, a final local path, and a val
 
 ## 4. Build and review HTML
 
-Follow `canvas-specs.md` and `html-authoring.md`. Run `scripts/validate-html.mjs`, start `scripts/serve-preview.mjs`, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, and visual mismatch before Figma work.
+Follow `canvas-specs.md` and `html-authoring.md`. Run the bundled `scripts/validate-html.mjs` and `scripts/serve-preview.mjs` from the Skill directory, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, and visual mismatch before Figma work.
 
 Hard gate: do not request a capture while the local validation report has errors or the visual review is incomplete.
 

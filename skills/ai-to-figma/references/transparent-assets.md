@@ -22,7 +22,7 @@ Validate the exact PNG or WebP before use. It must contain a real alpha channel,
 Keep the original unchanged. Run the bundled remover and write a new PNG:
 
 ```bash
-python3 scripts/remove-solid-background.py \
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" \
   --input assets/originals/subject.png \
   --out assets/final/subject-transparent.png \
   --key auto
@@ -39,7 +39,7 @@ Generate the isolated keyed source, copy it into `assets/working/`, remove the s
 ## Validation
 
 ```bash
-python3 scripts/validate-alpha.py \
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" \
   --input assets/final/subject-transparent.png \
   --preview-dir assets/working/subject-alpha-check
 ```

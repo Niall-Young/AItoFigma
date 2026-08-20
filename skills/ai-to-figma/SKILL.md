@@ -51,14 +51,15 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 
 ## Bundled helpers
 
-Use the bundled scripts instead of recreating their mechanics:
+Resolve the directory containing this `SKILL.md` as `AI_TO_FIGMA_SKILL_DIR`. Use the bundled scripts from that directory instead of recreating their mechanics; keep generated task files in the user's current project:
 
 ```bash
-node scripts/scaffold.mjs --device web --slug landing-page
-node scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web
-node scripts/serve-preview.mjs --dir .ai-to-figma/landing-page --port 4173
-python3 scripts/remove-solid-background.py --input source.png --out subject-transparent.png
-python3 scripts/validate-alpha.py --input subject-transparent.png --preview-dir alpha-previews
+AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews
 ```
 
 The generated task directory, Figma URL, verification result, asset provenance, and remaining limitations are required final outputs.
