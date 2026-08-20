@@ -1,6 +1,7 @@
 import { access, readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { validateTypographyPlan } from "./typography-plan.mjs";
 
 export const VISUAL_PLAN_HEADERS = [
   "ID",
@@ -117,7 +118,8 @@ export async function validateDesign(file) {
   const designPath = path.resolve(file);
   const markdown = await readFile(designPath, "utf8");
   const parsed = parseVisualPlan(markdown);
-  const errors = [...parsed.errors];
+  const typography = await validateTypographyPlan(markdown);
+  const errors = [...parsed.errors, ...typography.errors];
   const device = /^- Device:\s*(web|mobile)\s*$/mi.exec(markdown)?.[1] || null;
   if (!device) errors.push("Design canvas must declare Device: web or mobile");
 
@@ -193,6 +195,7 @@ export async function validateDesign(file) {
     inventoryResult: parsed.inventoryResult,
     mingcuteVersion: parsed.mingcuteVersion,
     assets: parsed.assets,
+    typography,
     errors,
   };
 }

@@ -13,7 +13,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 
 ### 项目简介
 
-`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先确认最终 Figma 交付位置，仅在目标缺失时通过 Codex 原生聊天内组件让用户选择当前账号下的团队/组织或填写现有 Design 链接；随后生成 `design.md`、输出统一的视觉资产决策表，并在所有资产就绪后才初始化无远程运行时依赖的静态 HTML。完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先确认最终 Figma 交付位置，仅在目标缺失时通过 Codex 原生聊天内组件让用户选择当前账号下的团队/组织或填写现有 Design 链接；随后生成 `design.md`、解析本地字体并输出字体与视觉资产决策表，在所有字体和资产就绪后才初始化无远程运行时依赖的静态 HTML。完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
 
 项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
 
@@ -25,6 +25,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 - 开工前解析 Figma 交付目标；信息完整时静默继续，缺失时才插入 Codex 原生聊天内组件。新文件进入所选团队或组织的 Drafts。
 - 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
 - 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
+- 普通界面默认使用本机 `PingFang SC` 的 Light、Regular、Medium 与 Semibold；艺术字体按参考识别，缺失时记录并使用最接近的本地替代，不下载或远程加载字体。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
@@ -84,16 +85,17 @@ npm install --omit=dev --prefix skills/ai-to-figma
 
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
-运行采用严格两阶段。脚手架不会创建 HTML；先补全并解析资产表、准备好全部文件，再初始化 HTML：
+运行采用严格两阶段。脚手架不会创建 HTML；先补全并解析字体与资产表、准备好全部本地资源，再初始化 HTML：
 
 ```bash
 node skills/ai-to-figma/scripts/scaffold.mjs --device web --slug landing-page
+node skills/ai-to-figma/scripts/list-local-fonts.mjs --query "PingFang"
 node skills/ai-to-figma/scripts/validate-design.mjs --file .ai-to-figma/landing-page/design.md
 node skills/ai-to-figma/scripts/init-html.mjs --dir .ai-to-figma/landing-page
 node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 ```
 
-`planned`、`resolving` 或 `blocked` 状态都不能通过资产门；找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
+字体或资产处于 `planned`、`resolving` 或 `blocked` 状态都不能通过设计门；本地字体不可用、艺术字体尚未替代、找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
 
 Figma 捕获时，将工具返回的脚本保存到任务临时文件，并让预览服务生成唯一可用的元素级捕获 URL：
 
@@ -148,7 +150,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 
 ### Overview
 
-`ai-to-figma` is an Agent Skill validated primarily in Codex. It first resolves the final Figma delivery target, inserting a native Codex inline component only when the user still needs to choose a team or organization under the current account or provide an existing Design URL. It then creates `design.md`, presents one visual-asset decision table, and initializes runtime-free static HTML only after every asset is ready. After local dimension, asset, and visual checks pass, it uses Figma MCP code-to-canvas to create editable Figma layers.
+`ai-to-figma` is an Agent Skill validated primarily in Codex. It first resolves the final Figma delivery target, inserting a native Codex inline component only when the user still needs to choose a team or organization under the current account or provide an existing Design URL. It then creates `design.md`, resolves local fonts, presents typography and visual-asset decision tables, and initializes runtime-free static HTML only after every font and asset is ready. After local dimension, asset, and visual checks pass, it uses Figma MCP code-to-canvas to create editable Figma layers.
 
 The project supports PC Web and iOS Mobile. Inputs can be a product brief, a reference image, a node-specific Figma reference frame, or an independently planned information architecture and visual direction.
 
@@ -160,6 +162,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Resolves the Figma delivery target before work begins; complete prompts continue silently, while missing targets insert a native Codex inline component. New files go to the selected plan's Drafts.
 - Inventories and presents the handling decision for every non-text visual, then creates the single-entry `index.html` only after the asset gate passes.
 - Cross-checks the asset plan and HTML through `data-visual-id`, preventing omitted assets and temporary CSS substitutes for hero art.
+- Uses local `PingFang SC` Light, Regular, Medium, and Semibold for ordinary UI text. Reference-driven display fonts use an installed exact match or a documented closest local substitute; fonts are never downloaded or loaded remotely.
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
 - Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
@@ -219,16 +222,17 @@ When the prompt already contains a valid destination Design URL, or uniquely ide
 
 Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
 
-Runtime uses a strict two-stage flow. Scaffolding does not create HTML; complete and resolve the asset plan first, then initialize HTML:
+Runtime uses a strict two-stage flow. Scaffolding does not create HTML; complete and resolve the typography and asset plans first, then initialize HTML:
 
 ```bash
 node skills/ai-to-figma/scripts/scaffold.mjs --device web --slug landing-page
+node skills/ai-to-figma/scripts/list-local-fonts.mjs --query "PingFang"
 node skills/ai-to-figma/scripts/validate-design.mjs --file .ai-to-figma/landing-page/design.md
 node skills/ai-to-figma/scripts/init-html.mjs --dir .ai-to-figma/landing-page
 node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 ```
 
-Rows in `planned`, `resolving`, or `blocked` cannot pass the asset gate. Missing identity-critical originals or failed asset processing stops the workflow before HTML is generated.
+Typography or asset rows in `planned`, `resolving`, or `blocked` cannot pass the design gate. An unavailable local font, unresolved display substitution, missing identity-critical original, or failed asset process stops the workflow before HTML is generated.
 
 For Figma capture, save the returned script in the task workspace and let the preview server generate the only valid element-scoped capture URL:
 

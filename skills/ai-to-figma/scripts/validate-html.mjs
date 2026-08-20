@@ -3,6 +3,7 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { validateDesign } from "./lib/visual-plan.mjs";
+import { parseCssFamilyList } from "./lib/typography-plan.mjs";
 
 function parseArgs(argv) {
   const values = {};
@@ -23,6 +24,30 @@ function parseArgs(argv) {
 
 function countMatches(source, expression) {
   return [...source.matchAll(expression)].length;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function rootAttribute(html, name) {
+  const root = /<[^>]+\bdata-figma-capture-root\b[^>]*>/i.exec(html)?.[0] || "";
+  return new RegExp(`\\b${escapeRegExp(name)}=["']([^"']*)["']`, "i").exec(root)?.[1] || null;
+}
+
+function fontVariableDeclarations(html) {
+  const declarations = new Map();
+  for (const match of html.matchAll(/(--font-[a-z0-9-]+)\s*:\s*([^;{}]+);/gi)) {
+    declarations.set(match[1], match[2].trim());
+  }
+  return declarations;
+}
+
+function sameFamilies(actual, expected) {
+  const actualFamilies = parseCssFamilyList(actual);
+  const expectedFamilies = parseCssFamilyList(expected);
+  return actualFamilies.length === expectedFamilies.length
+    && actualFamilies.every((family, index) => family === expectedFamilies[index]);
 }
 
 function hasDimension(html, property, pixels) {
@@ -92,11 +117,10 @@ function visualElements(html) {
   return elements;
 }
 
-async function visualPlanErrors(html, designPath) {
+function visualPlanErrors(html, design) {
   const errors = [];
-  const design = await validateDesign(designPath);
   if (!design.valid) {
-    return design.errors.map((error) => `Design asset gate is not ready: ${error}`);
+    return design.errors.map((error) => `Design plan gate is not ready: ${error}`);
   }
 
   const elements = visualElements(html);
@@ -128,9 +152,88 @@ async function visualPlanErrors(html, designPath) {
   return errors;
 }
 
+function typographyPlanErrors(html, typography) {
+  const errors = [];
+  const declarations = fontVariableDeclarations(html);
+  const allowedVariables = new Set(["--font-ui", ...typography.displayFonts.map((font) => font.cssVariable)]);
+
+  if (/@font-face\b/i.test(html)) errors.push("@font-face is not allowed; use installed local fonts only");
+  if (!/font-synthesis\s*:\s*none\s*;/i.test(html)) errors.push("font-synthesis: none is required");
+
+  const uiDeclaration = declarations.get("--font-ui");
+  if (!uiDeclaration) errors.push("Missing --font-ui declaration");
+  else if (!sameFamilies(uiDeclaration, typography.uiFontStack)) {
+    errors.push("--font-ui must match the UI font stack in design.md");
+  }
+
+  for (const variable of declarations.keys()) {
+    if (!allowedVariables.has(variable)) errors.push(`Undeclared typography variable in HTML: ${variable}`);
+  }
+
+  for (const font of typography.displayFonts) {
+    const declaration = declarations.get(font.cssVariable);
+    if (!declaration) {
+      errors.push(`Missing display font variable in HTML: ${font.cssVariable}`);
+      continue;
+    }
+    const families = parseCssFamilyList(declaration);
+    if (families[0] !== font.resolvedFamily) {
+      errors.push(`${font.cssVariable} must begin with resolved local family ${font.resolvedFamily}`);
+    }
+    if (families.at(-1) !== "var(--font-ui)") {
+      errors.push(`${font.cssVariable} must end with var(--font-ui)`);
+    }
+  }
+
+  for (const match of html.matchAll(/font-family\s*:\s*([^;{}]+);/gi)) {
+    const value = match[1].trim();
+    const variable = /^var\((--font-[a-z0-9-]+)\)$/.exec(value)?.[1];
+    if (!variable || !allowedVariables.has(variable)) {
+      errors.push(`font-family must use a declared typography variable: ${value}`);
+    }
+  }
+  if (/(?:^|[;{]\s*)font\s*:/im.test(html)) {
+    errors.push("CSS font shorthand is not allowed; use explicit typography properties");
+  }
+
+  for (const font of typography.displayFonts) {
+    const usePattern = new RegExp(`font-family\\s*:\\s*var\\(${escapeRegExp(font.cssVariable)}\\)\\s*;`, "i");
+    if (!usePattern.test(html)) errors.push(`Display font variable is declared but unused: ${font.cssVariable}`);
+  }
+
+  const allowedWeights = new Set([
+    ...typography.uiWeights,
+    ...typography.displayFonts.flatMap((font) => font.weights),
+  ]);
+  for (const match of html.matchAll(/font-weight\s*:\s*([^;{}]+);/gi)) {
+    const value = match[1].trim();
+    const weight = Number(value);
+    if (!Number.isInteger(weight) || !allowedWeights.has(weight)) {
+      errors.push(`Font weight is not declared in the Typography Plan: ${value}`);
+    }
+  }
+
+  const uiFont = rootAttribute(html, "data-ui-font");
+  if (uiFont !== typography.resolvedUiFont) errors.push("data-ui-font must match the resolved UI font in design.md");
+  const requiredFonts = (rootAttribute(html, "data-required-local-fonts") || "")
+    .split("|")
+    .map((family) => family.trim())
+    .filter(Boolean);
+  const expectedFonts = [...new Set(typography.requiredLocalFonts)];
+  if (requiredFonts.length !== expectedFonts.length
+    || expectedFonts.some((family) => !requiredFonts.includes(family))) {
+    errors.push("data-required-local-fonts must list every resolved local family exactly once");
+  }
+
+  if (!/getComputedStyle\(captureRoot\)\.fontFamily/i.test(html)) errors.push("No computed UI font capture check found");
+  if (!/window\.captureReady\s*=\s*Promise\.all/i.test(html)) errors.push("No window.captureReady gate found");
+  return errors;
+}
+
 async function validate(file, device, designPath) {
   const htmlPath = path.resolve(file);
   const html = await readFile(htmlPath, "utf8");
+  const design = await validateDesign(path.resolve(designPath));
   const errors = [];
   const warnings = [];
 
@@ -177,7 +280,8 @@ async function validate(file, device, designPath) {
   }
 
   errors.push(...await localAssetErrors(html, htmlPath));
-  errors.push(...await visualPlanErrors(html, path.resolve(designPath)));
+  errors.push(...visualPlanErrors(html, design));
+  errors.push(...typographyPlanErrors(html, design.typography));
   if (!/document\.fonts\s*\?\s*document\.fonts\.ready|document\.fonts\.ready/i.test(html)) {
     warnings.push("No explicit document.fonts.ready capture gate found");
   }

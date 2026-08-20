@@ -9,12 +9,14 @@
 - The root and every critical band have visible opaque fills.
 - Every local asset exists and every image loads.
 - Every Visual Asset Plan ID appears in HTML through `data-visual-id`, and every HTML visual ID is declared in the plan.
+- The preferred UI font is `PingFang SC`; the resolved UI and display families exist locally and match the HTML font variables and capture-root metadata.
+- Every `font-family` uses a declared font variable, no `@font-face` or remote/downloaded font exists, and UI weights are limited to the real PingFang set.
 - File-backed rows use the exact recorded local image path; MingCute and inline-SVG rows are implemented as inline `<svg>` elements.
 - No required content depends on a remote runtime.
 
 ## Local visual checks
 
-Inspect the exact-width full-page render. Check visual hierarchy, fidelity mode, line wrapping, clipped text, overlap, horizontal overflow, missing backgrounds, broken icons, blank images, and long-page completion. Confirm the iOS foreground colors contrast with their actual top and bottom backgrounds.
+Inspect the exact-width full-page render after `window.captureReady` resolves. Check the actual computed family, weight, Chinese/Latin/numeric glyph coverage, visual hierarchy, fidelity mode, line wrapping, clipped text, overlap, horizontal overflow, missing backgrounds, broken icons, blank images, and long-page completion. Confirm the iOS foreground colors contrast with their actual top and bottom backgrounds.
 
 ## Asset checks
 
@@ -22,7 +24,7 @@ Confirm each HTML asset matches a `ready` row in `design.md`. Compare first-part
 
 ## Figma checks
 
-Use metadata to confirm the generated top-level node/page and hierarchy. The top-level node itself must have the capture root's natural width and full height and directly contain the intended artboard; reject browser-sized wrappers, blank trailing containers, and any result that passes only after selecting a nested child. Use a screenshot of that same top-level node to verify text, image placement, background retention, iOS chrome, long-page height, and transparent edges. A successful capture status without these checks is pending, not complete.
+Use metadata to confirm the generated top-level node/page and hierarchy. The top-level node itself must have the capture root's natural width and full height and directly contain the intended artboard; reject browser-sized wrappers, blank trailing containers, and any result that passes only after selecting a nested child. Use a screenshot of that same top-level node to verify text family and weight, image placement, background retention, iOS chrome, long-page height, and transparent edges. A successful capture status without these checks is pending, not complete.
 
 ## Failure classes
 

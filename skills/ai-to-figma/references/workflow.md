@@ -22,19 +22,21 @@ Hard gate: the delivery mode and either a valid existing Design URL or a current
 
 Run the bundled `scripts/scaffold.mjs` from the Skill directory with a stable slug and device. Work only inside the resulting `.ai-to-figma/<slug>/` directory. Never overwrite an existing task directory.
 
-The scaffold creates `design.md`, asset directories, and `validation-report.json`; it must not create `index.html`. Complete `design.md` using `references/design-spec.md` before HTML exists.
+The scaffold creates `design.md`, asset directories, and `validation-report.json`; it must not create `index.html`. Complete `design.md` using `references/design-spec.md` and `references/typography.md` before HTML exists.
 
-## 4. Resolve assets
+## 4. Resolve typography and assets
+
+Resolve the Typography Plan before asset and HTML implementation. Use `PingFang SC` for ordinary interface text when it is installed. If it is unavailable, select the first installed Simplified Chinese UI fallback allowed by `references/typography.md`. For reference-driven display lettering, use the requested family only when it is installed and covers the visible text; otherwise choose and document the closest local substitute. Use `scripts/list-local-fonts.mjs` to inspect installed families. Do not download fonts.
 
 Inventory every distinct non-text visual in the Visual Asset Plan before HTML implementation, including hero art, logos, photos, illustrations, avatars, thumbnails, generic icons, device-native visuals, and composition-significant CSS or inline SVG. Show the completed decision table to the user, then continue automatically unless an item is blocked.
 
 Resolve first-party logos and identity-critical product media before deciding whether image generation is needed. Generate, localize, process, and inspect every file asset; record evidence keyed by asset ID. Follow `asset-policy.md` and `transparent-assets.md`.
 
-Hard gate: every row must be `ready`. Run `scripts/validate-design.mjs`, then `scripts/init-html.mjs`; never create HTML directly. If any row is `blocked`, stop and report the required user action.
+Hard gate: every typography and visual-asset row must be `ready`, and every resolved family must exist locally. Run `scripts/validate-design.mjs`, then `scripts/init-html.mjs`; never create HTML directly. If any row is `blocked`, stop and report the required user action.
 
 ## 5. Build and review HTML
 
-Follow `canvas-specs.md` and `html-authoring.md`. Mark each implementation with the matching `data-visual-id`. Run `scripts/validate-html.mjs` with both `--file` and `--design`, then run `scripts/serve-preview.mjs`, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, visual-plan mismatches, and visual mismatch before Figma work.
+Follow `canvas-specs.md`, `typography.md`, and `html-authoring.md`. Mark each implementation with the matching `data-visual-id`, use only declared font variables, and keep the required-local-font metadata aligned with the Typography Plan. Run `scripts/validate-html.mjs` with both `--file` and `--design`, then run `scripts/serve-preview.mjs`, await `window.captureReady`, render at the target width, and inspect the full page. Fix missing or substituted fonts, missing backgrounds, clipped text, broken assets, overflow, plan mismatches, and visual mismatch before Figma work.
 
 Hard gate: do not request a capture while the local validation report has errors or the visual review is incomplete.
 

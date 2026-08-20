@@ -25,6 +25,14 @@ function replaceTokens(source, tokens) {
   });
 }
 
+function escapeHtmlAttribute(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function mobileContent() {
   return `    <header data-ios-status-bar aria-label="iOS status bar">
       <span class="ios-time">9:41</span>
@@ -65,7 +73,7 @@ async function main() {
   const validation = await validateDesign(designPath);
   if (!validation.valid) {
     for (const error of validation.errors) process.stderr.write(`ERROR: ${error}\n`);
-    throw new Error("Asset gate failed; index.html was not created");
+    throw new Error("Design plan gate failed; index.html was not created");
   }
 
   const report = JSON.parse(await readFile(reportPath, "utf8"));
@@ -80,6 +88,9 @@ async function main() {
     DEVICE: report.device,
     WIDTH: report.expectedWidth,
     MIN_HEIGHT: report.minimumHeight,
+    UI_FONT: escapeHtmlAttribute(validation.typography.resolvedUiFont),
+    UI_FONT_STACK: validation.typography.uiFontStack,
+    REQUIRED_LOCAL_FONTS: escapeHtmlAttribute(validation.typography.requiredLocalFonts.join("|")),
     CAPTURE_CONTENT: report.device === "mobile" ? mobileContent() : webContent(),
   });
 
@@ -92,12 +103,13 @@ async function main() {
 
   const updatedReport = {
     ...report,
+    typographyResolution: "passed",
     visualInventory: "passed",
     assetResolution: "passed",
     htmlInitialized: "created",
   };
   await writeFile(reportPath, `${JSON.stringify(updatedReport, null, 2)}\n`);
-  process.stdout.write(`${JSON.stringify({ taskDir, htmlPath, assets: validation.assets.length })}\n`);
+  process.stdout.write(`${JSON.stringify({ taskDir, htmlPath, fonts: validation.typography.requiredLocalFonts, assets: validation.assets.length })}\n`);
 }
 
 main().catch((error) => {

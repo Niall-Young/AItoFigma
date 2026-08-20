@@ -10,8 +10,8 @@ Turn a design brief or visual reference into validated static HTML, then capture
 ## Core contract
 
 1. Resolve the brief, reference role, delivery target, fidelity mode, and device before creating the task workspace. Open the delivery-target chooser only for missing target fields. In Codex, insert it with the native `::codex-inline-vis` directive; do not substitute a `visualize` content reference or modal form.
-2. Scaffold `design.md` without creating `index.html`; inventory every non-text visual in the Visual Asset Plan and show the table to the user.
-3. Resolve every visual asset to `ready`, validate the plan, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
+2. Scaffold `design.md` without creating `index.html`; resolve the local-font Typography Plan, inventory every non-text visual in the Visual Asset Plan, and show both decision tables to the user.
+3. Resolve every typography and visual-asset row to `ready`, validate both plans, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
 4. Use static HTML, inline CSS, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; do not introduce React or a remote runtime.
 5. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
 6. Use Figma MCP `generate_figma_design` as the delivery path and open only the root-scoped `captureUrl` emitted by `scripts/serve-preview.mjs`. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
@@ -33,6 +33,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Read [references/workflow.md](references/workflow.md) for the state machine and stop conditions.
 - Read [references/target-resolution.md](references/target-resolution.md) on every run before creating the task workspace.
 - Read [references/design-spec.md](references/design-spec.md) on every run before creating `design.md`.
+- Read [references/typography.md](references/typography.md) on every run before resolving fonts or creating `design.md`.
 - Read [references/reference-modes.md](references/reference-modes.md) when a screenshot, image, or Figma frame is supplied.
 - Read [references/canvas-specs.md](references/canvas-specs.md) for the chosen device. Mobile output must include the complete iOS status bar and home-indicator structure.
 - Read [references/asset-policy.md](references/asset-policy.md) when the design contains logos, product identity, photos, illustrations, avatars, mascots, or thumbnails.
@@ -50,6 +51,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not use an unvalidated transparent asset.
 - Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
 - Do not create `index.html` before the Visual Asset Plan passes or continue while any visual is planned, resolving, or blocked.
+- Do not create `index.html` before the Typography Plan passes, use a remote or downloaded font, or leave a requested display font unresolved.
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
@@ -66,6 +68,7 @@ AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
 npm install --omit=dev --prefix "$AI_TO_FIGMA_SKILL_DIR"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/render-target-chooser.mjs" --input /thread-visuals/target-state.json --output /thread-visuals/figma-target-chooser.html
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/list-local-fonts.mjs" --query "PingFang"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-design.mjs" --file .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/init-html.mjs" --dir .ai-to-figma/landing-page
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-figma/landing-page/index.html --name home-1 --style regular --visual-id home-icon

@@ -9,7 +9,13 @@
 - Give the root an explicit width, a device-appropriate minimum height, and an opaque base background.
 - Set `html` and `body` margins to zero and make the page background visibly distinct from the artboard during preview. This preview background stays outside Figma because capture is scoped to `[data-figma-capture-root]`.
 
-Do not use React, external scripts, CDN styles, remote fonts, icon fonts, SVG sprites, or runtime-fetched content. Download authorized sources into the task workspace first.
+Do not use React, external scripts, CDN styles, remote fonts, downloaded fonts, `@font-face`, icon fonts, SVG sprites, or runtime-fetched content. Download authorized non-font sources into the task workspace first.
+
+## Typography
+
+Use `--font-ui` for every ordinary text element. It must reproduce the exact UI font stack recorded in `design.md`, normally beginning with `"PingFang SC"`. Use only numeric UI weights `300`, `400`, `500`, and `600`, and keep `font-synthesis: none` enabled so the browser cannot invent heavier or italic faces.
+
+For display typography, declare the exact CSS variable recorded in its Typography Plan row, put the resolved local family first, and use that variable only in the documented scope. Do not reference a family directly from `font-family`, use the `font` shorthand, or introduce a `--font-*` variable that is absent from the plan. Keep `data-ui-font` and `data-required-local-fonts` on the capture root aligned with every resolved family in the plan.
 
 ## Capture-safe visuals
 
@@ -25,4 +31,4 @@ Code-to-canvas captures a rendered state, not an interaction model. Render any r
 
 ## Readiness
 
-Before capture, wait until `document.fonts.ready` resolves and every image is complete with non-zero natural dimensions. Scroll through a long page once when browser behavior could defer rendering. Run `scripts/validate-html.mjs --file <index.html> --device <web|mobile> --design <design.md>` and inspect a full-page screenshot at the exact target width.
+Before capture, await `window.captureReady`. Local-family availability must already have passed the operating-system check in `validate-design.mjs`; the browser gate then waits for `document.fonts.ready`, confirms the computed capture-root stack begins with `data-ui-font`, and waits for every image to complete with non-zero natural dimensions. Scroll through a long page once when browser behavior could defer rendering. Run `scripts/validate-html.mjs --file <index.html> --device <web|mobile> --design <design.md>` and inspect a full-page screenshot at the exact target width. Check Chinese, Latin, and numeric samples, line wrapping, clipping, and unintended fallback glyphs.

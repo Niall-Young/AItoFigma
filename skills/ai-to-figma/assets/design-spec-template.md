@@ -29,12 +29,22 @@
 
 ## Visual system
 - Color roles:
-- Typography:
 - Spacing rhythm:
 - Radius and borders:
 - Shadows and effects:
 - Icon treatment:
 - Image treatment:
+
+## Typography Plan
+- Preferred UI font: PingFang SC
+- Resolved UI font: PingFang SC
+- UI font stack: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif
+- UI weights: 300, 400, 500, 600
+- Display font inventory: <populated-or-none>
+
+| ID | 用途/位置 | 参考字体 | 最终本地字体 | 字符覆盖 | 字重 | 替代说明 | CSS 变量 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| <font-id> | <usage-and-location> | <requested-or-visual-reference> | <resolved-local-family> | <cjk-latin-or-mixed> | <numeric-weights> | <exact-match-or-substitution-reason> | <--font-variable> | <status> |
 
 ## Content
 - Visible copy:

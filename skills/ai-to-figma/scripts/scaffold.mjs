@@ -83,6 +83,7 @@ async function main() {
     device,
     expectedWidth: width,
     minimumHeight: minHeight,
+    typographyResolution: "pending",
     visualInventory: "pending",
     assetResolution: "pending",
     htmlInitialized: "pending",

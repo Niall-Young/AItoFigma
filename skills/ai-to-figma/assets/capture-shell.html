@@ -11,19 +11,23 @@
       --canvas-min-height: {{MIN_HEIGHT}}px;
       --canvas-background: #ffffff;
       --canvas-foreground: #111111;
+      --font-ui: {{UI_FONT_STACK}};
       --ios-status-height: 44px;
       --ios-content-min-height: 734px;
       --ios-home-height: 34px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      font-synthesis: none;
+    }
 
     html,
     body {
       margin: 0;
       min-height: 100%;
       background: #e9e9e9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-ui);
     }
 
     body { width: var(--canvas-width); }
@@ -91,12 +95,25 @@
   </style>
 </head>
 <body>
-  <main class="capture-root" data-figma-capture-root data-device="{{DEVICE}}">
+  <main class="capture-root" data-figma-capture-root data-device="{{DEVICE}}" data-ui-font="{{UI_FONT}}" data-required-local-fonts="{{REQUIRED_LOCAL_FONTS}}">
 {{CAPTURE_CONTENT}}
   </main>
   <script>
+    const captureRoot = document.querySelector("[data-figma-capture-root]");
+    const fontReadiness = document.fonts ? document.fonts.ready : Promise.resolve();
+    const uiFamilyCheck = fontReadiness.then(() => {
+      const computedUiFamily = getComputedStyle(captureRoot).fontFamily
+        .split(",")[0]
+        .trim()
+        .replace(/^["']|["']$/g, "");
+      if (computedUiFamily !== captureRoot.dataset.uiFont) {
+        throw new Error(`Computed UI font does not match data-ui-font: ${computedUiFamily}`);
+      }
+    });
+
     window.captureReady = Promise.all([
-      document.fonts ? document.fonts.ready : Promise.resolve(),
+      uiFamilyCheck,
+      fontReadiness,
       ...Array.from(document.images, (image) => image.complete
         ? Promise.resolve()
         : new Promise((resolve, reject) => {

@@ -26,7 +26,7 @@ async function main() {
   if (args.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   else {
     for (const error of result.errors) process.stderr.write(`ERROR: ${error}\n`);
-    process.stdout.write(result.valid ? "Design asset gate passed\n" : "Design asset gate failed\n");
+    process.stdout.write(result.valid ? "Design plan validation passed\n" : "Design plan validation failed\n");
   }
   if (!result.valid) process.exitCode = 1;
 }

@@ -11,13 +11,19 @@ The spec is an implementation contract, not brainstorming notes.
 - Reference roles and target-file role.
 - Web or mobile canvas and any explicit override.
 - Section order and component hierarchy.
-- Color roles, typography, spacing, radii, borders, shadows, and background layers.
+- Color roles, a complete local-font Typography Plan, spacing, radii, borders, shadows, and background layers.
 - A complete visual asset plan covering imagery, icons, device-native visuals, and composition-significant CSS or inline-SVG decoration.
 - Visible copy and required states.
 - iOS status-bar and home-indicator colors for mobile.
 - Asset provenance and transparency requirements.
 - Local implementation and capture constraints.
 - Known approximations and measurable acceptance checks.
+
+## Typography plan
+
+Complete the Typography Plan using `typography.md`. Keep the preferred UI family fixed to `PingFang SC`, record the locally resolved UI family and exact CSS stack, and use only real UI weights `300`, `400`, `500`, and `600`. Set the display-font inventory to `none` when the design has no special display lettering. Otherwise add one ready row per distinct display family and scope, including its resolved local family, supported character coverage, real numeric weights, CSS variable, and exact-match or substitution rationale.
+
+The Typography Plan is a hard gate independent of the Visual Asset Plan. A locally unavailable family, placeholder value, unresolved display font, undeclared substitution, or non-ready row prevents HTML initialization.
 
 ## Visual asset plan
 
