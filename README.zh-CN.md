@@ -1,36 +1,53 @@
 # AI to Figma
 
-[English README](README.md)
+[双语 README](README.md) · [English](README.md#english)
 
-`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它会把产品需求、参考图片或 Figma 参考画板整理成可捕获的静态 HTML，然后通过 Figma MCP code-to-canvas 直接写入 Figma Design 文件。
+## 项目简介
 
-## 核心保证
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先生成 `design.md`，再实现无远程运行时依赖的静态 HTML；完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
 
-- PC Web 画板固定宽 1440 px，最小高 900 px。
-- Mobile 画板固定宽 375 px、最小高 812 px，并包含可编辑的 iOS Status Bar 和 Home Indicator。
-- 先写 `design.md`，再实现 HTML。
-- 已存在的品牌 Logo 只使用第一方原件，不调用生图。
-- 需要透明的生成主体从纯白底或对比色纯色底开始，再在本地去底。
-- HTML 必须先本地预览和检查，才能发送到 Figma。
-- 必须回读 Figma 结构和截图后才能报告成功。
+项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
 
-## 安装
+## 核心能力
 
-仓库根目录就是 Skill 根目录。将它复制或链接到 Codex Skills 目录：
+- PC Web 固定宽 `1440px`、最小高 `900px`，内容可自然增高。
+- iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
+- 自动区分高保真复刻、风格借鉴和 AI 自主规划。
+- 先写 `design.md`，再实现单入口 `index.html`。
+- 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
+- 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
+- 本地预览通过后才创建一次性 Figma capture ID；写入后必须回读元数据和截图。
+- 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
+
+## 快速开始
+
+### 环境要求
+
+- Codex Skills 运行环境。
+- 已连接并具有写权限的 Figma MCP。
+- Node.js，用于脚手架、预览服务、HTML 校验和测试。
+- Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
+
+### 安装 Skill
+
+仓库根目录就是 Skill 真源。将绝对路径替换为本机仓库路径：
 
 ```bash
-ln -s /AItoFigma/绝对路径 "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
-调用前需要连接 Figma MCP。只有透明图片处理依赖 Python 与 Pillow：
+需要处理透明图片时安装 Pillow：
 
 ```bash
 python3 -m pip install -r requirements-image.txt
 ```
 
-HTML 脚手架与预览服务没有第三方 Node 依赖。
+HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行 `npm install`。
 
-## 调用示例
+## 使用方法
+
+在 Codex 中调用 `$ai-to-figma`：
 
 ```text
 使用 $ai-to-figma 设计一个 1440 宽的数据分析落地页，并推送到这个 Figma 文件：<目标 URL>。
@@ -44,7 +61,16 @@ HTML 脚手架与预览服务没有第三方 Node 依赖。
 使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
-更多示例见 [examples/prompts.md](examples/prompts.md)。
+更多场景见 [examples/prompts.md](examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
+
+## 项目结构
+
+- [SKILL.md](SKILL.md)：触发、路由、硬规则和停止条件。
+- [`references/`](references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
+- [`assets/`](assets/)：捕获 HTML 骨架和 `design.md` 模板。
+- [`scripts/`](scripts/)：脚手架、预览、HTML 校验、纯色去底和 alpha 校验。
+- [`tests/`](tests/)：Node 与 Python 自动测试。
+- [README.md](README.md)：包含完整中文与英文的文档真源。
 
 ## 开发与验证
 
@@ -53,13 +79,17 @@ npm test
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
 ```
 
-端到端验证需要新建一个测试 Figma Design 文件，分别捕获一个 Web 页面和一个 iOS 长页面，再用 Figma 元数据与截图核对。Capture ID 只能使用一次，测试文件不会自动删除。
+当前仓库验证覆盖 Web/iOS 脚手架、iOS 系统栏、远程依赖拒绝、预览时临时注入、纯白/纯绿/纯洋红去底、封闭孔洞去底、alpha 安全距离和原文件保护。
 
-## 限制
+真实端到端验证会新建 Figma Design 测试文件，并分别捕获 Web 页面和完整 iOS 长页面。Capture ID 只能使用一次；测试文件不会自动删除。
 
-- 仅支持 Figma Design，不支持 FigJam、Slides 和 Make。
-- 找不到官方 Logo 时停止，不会臆造。
-- 要求身份完全一致的产品、人物或包装必须提供原件或第一方资产。
-- 玻璃、烟雾等真实半透明主体可能需要用户提供 alpha 原件，或另行确认原生透明生成路径。
+## 限制与故障边界
 
-使用 MIT License，详见 [LICENSE](LICENSE)。
+- 找不到官方 Logo 时停止，不会臆造或从截图裁切。
+- 要求身份完全一致的产品、人物、包装或吉祥物必须提供原件或第一方资产。
+- 玻璃、烟雾等真实半透明主体无法可靠去底时会停止并说明，不会为普通主体引入复杂流程。
+- Figma 写入失败后只允许一次有依据的修正，并使用新的 capture ID 重试。
+
+## 许可证
+
+本项目使用 MIT License，版权主体为 AItoFigma contributors，详见 [LICENSE](LICENSE)。

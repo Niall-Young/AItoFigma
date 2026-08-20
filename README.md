@@ -1,65 +1,205 @@
 # AI to Figma
 
-[中文说明](README.zh-CN.md)
+把产品需求、参考图片或 Figma 参考画板转换成经过本地验收、可通过 code-to-canvas 写入 Figma Design 的静态 HTML。
 
-`ai-to-figma` is a Codex-first Agent Skill that plans or reconstructs a web/iOS screen as capture-safe static HTML and sends the rendered page directly into a Figma Design file through Figma MCP code-to-canvas.
+Turn a product brief, reference image, or Figma reference frame into locally verified static HTML that can be sent to Figma Design through code-to-canvas.
 
-## What it guarantees
+[中文](#中文) | [English](#english)
 
-- Web canvases are 1440 px wide and at least 900 px tall.
-- Mobile canvases are 375 px wide, at least 812 px tall, and include an editable iOS status bar and home indicator.
-- `design.md` is written before HTML.
-- Existing logos come from first-party assets, never image generation.
-- Generated transparent subjects start on a plain white or contrasting key background and are cut out locally.
-- HTML is previewed and checked before Figma capture.
-- Figma output is reread and visually verified before success is reported.
+---
 
-## Install
+<a id="中文"></a>
+## 中文
 
-The repository root is the skill root. Link or copy it into your Codex skills directory:
+### 项目简介
+
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先生成 `design.md`，再实现无远程运行时依赖的静态 HTML；完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
+
+项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
+
+### 核心能力
+
+- PC Web 固定宽 `1440px`、最小高 `900px`，内容可自然增高。
+- iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
+- 自动区分高保真复刻、风格借鉴和 AI 自主规划。
+- 先写 `design.md`，再实现单入口 `index.html`。
+- 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
+- 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
+- 本地预览通过后才创建一次性 Figma capture ID；写入后必须回读元数据和截图。
+- 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
+
+### 快速开始
+
+#### 环境要求
+
+- Codex Skills 运行环境。
+- 已连接并具有写权限的 Figma MCP。
+- Node.js，用于脚手架、预览服务、HTML 校验和测试。
+- Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
+
+#### 安装 Skill
+
+仓库根目录就是 Skill 真源。将绝对路径替换为本机仓库路径：
 
 ```bash
-ln -s /absolute/path/to/AItoFigma "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
-Connect the Figma MCP server before invoking the skill. Image cleanup uses Python and Pillow only when transparency is required:
+需要处理透明图片时安装 Pillow：
 
 ```bash
 python3 -m pip install -r requirements-image.txt
 ```
 
-The HTML and preview tooling has no third-party Node dependencies.
+HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行 `npm install`。
 
-## Use
+### 使用方法
+
+在 Codex 中调用 `$ai-to-figma`：
 
 ```text
-Use $ai-to-figma to design a 1440 px analytics landing page and send it to this Figma file: <target URL>.
+使用 $ai-to-figma 设计一个 1440 宽的数据分析落地页，并推送到这个 Figma 文件：<目标 URL>。
 ```
 
 ```text
-Use $ai-to-figma to recreate this screenshot as a 375 px iOS screen. Include the complete status bar and home indicator, then capture it into Figma.
+使用 $ai-to-figma 把这张截图高保真还原成 375 宽的 iOS 页面，包含完整 Status Bar 和 Home Indicator，然后推送到 Figma。
 ```
 
 ```text
-Use $ai-to-figma to use this Figma frame as visual-language reference, plan a new onboarding page, and create a new Figma Design file for the result.
+使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
-More prompts are in [examples/prompts.md](examples/prompts.md).
+更多场景见 [examples/prompts.md](examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
-## Development
+### 项目结构
+
+- [SKILL.md](SKILL.md)：触发、路由、硬规则和停止条件。
+- [`references/`](references/)：工作流、画板、资产、HTML、Figma 捕获和恢复规范。
+- [`assets/`](assets/)：捕获 HTML 骨架和 `design.md` 模板。
+- [`scripts/`](scripts/)：脚手架、预览、HTML 校验、纯色去底和 alpha 校验。
+- [`tests/`](tests/)：Node 与 Python 自动测试。
+- [README.zh-CN.md](README.zh-CN.md)：独立中文阅读版本；根 README 是双语真源。
+
+### 开发与验证
 
 ```bash
 npm test
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
 ```
 
-For a real end-to-end check, create a disposable Figma Design file, capture one Web page and one iOS long page, then verify both with Figma metadata and screenshots. Capture IDs are single-use, and test files are not automatically deleted.
+当前仓库验证覆盖 Web/iOS 脚手架、iOS 系统栏、远程依赖拒绝、预览时临时注入、纯白/纯绿/纯洋红去底、封闭孔洞去底、alpha 安全距离和原文件保护。
 
-## Important limits
+真实端到端验证会新建 Figma Design 测试文件，并分别捕获 Web 页面和完整 iOS 长页面。Capture ID 只能使用一次；测试文件不会自动删除。
 
-- Figma Design files are supported; FigJam, Slides, and Make are not.
-- If an official logo cannot be found, the run stops instead of inventing one.
-- Exact identity reconstruction requires an original or first-party asset.
-- Glass, smoke, and genuinely translucent subjects may require a user-supplied alpha asset or a separately approved native-transparency path.
+### 限制与故障边界
 
-MIT licensed. See [LICENSE](LICENSE).
+- 找不到官方 Logo 时停止，不会臆造或从截图裁切。
+- 要求身份完全一致的产品、人物、包装或吉祥物必须提供原件或第一方资产。
+- 玻璃、烟雾等真实半透明主体无法可靠去底时会停止并说明，不会为普通主体引入复杂流程。
+- Figma 写入失败后只允许一次有依据的修正，并使用新的 capture ID 重试。
+
+### 许可证
+
+本项目使用 MIT License，版权主体为 AItoFigma contributors，详见 [LICENSE](LICENSE)。
+
+[English](#english) · [返回顶部](#ai-to-figma)
+
+---
+
+<a id="english"></a>
+## English
+
+### Overview
+
+`ai-to-figma` is an Agent Skill validated primarily in Codex. It creates `design.md` before implementing static HTML with no remote runtime dependency. After local dimension, asset, and visual checks pass, it uses Figma MCP code-to-canvas to create editable Figma layers.
+
+The project supports PC Web and iOS Mobile. Inputs can be a product brief, a reference image, a node-specific Figma reference frame, or an independently planned information architecture and visual direction.
+
+### Features
+
+- PC Web uses a fixed `1440px` width, a `900px` minimum height, and natural content growth.
+- iOS Mobile uses a fixed `375px` width and an `812px` minimum height, with a mandatory `44px` Status Bar, content region, and final-bottom `34px` Home Indicator safe area.
+- Automatically routes high-fidelity reconstruction, visual-language adaptation, and independent planning.
+- Creates `design.md` before the single-entry `index.html`.
+- Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
+- Generated transparent assets start as isolated subjects on pure white by default; near-white subjects use pure green or magenta before local removal and alpha validation.
+- Creates a single-use Figma capture ID only after local preview passes, then reads back metadata and screenshots after writing.
+- The first release supports Figma Design only, not FigJam, Slides, or Make.
+
+### Quick Start
+
+#### Prerequisites
+
+- A Codex Skills runtime.
+- A connected Figma MCP account with write access.
+- Node.js for scaffolding, preview serving, HTML validation, and tests.
+- Python 3; only background removal and alpha validation require `Pillow>=10.0.0`.
+
+#### Install the Skill
+
+The repository root is the Skill source of truth. Replace the absolute path with the local repository path:
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -s "/absolute/path/to/AItoFigma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
+```
+
+Install Pillow only when transparent-image processing is needed:
+
+```bash
+python3 -m pip install -r requirements-image.txt
+```
+
+The HTML scaffold and preview server have no third-party Node dependencies, so `npm install` is not required.
+
+### Usage
+
+Invoke `$ai-to-figma` in Codex:
+
+```text
+Use $ai-to-figma to design a 1440px analytics landing page and push it to this Figma file: <target URL>.
+```
+
+```text
+Use $ai-to-figma to reconstruct this screenshot as a 375px iOS page with a complete Status Bar and Home Indicator, then push it to Figma.
+```
+
+```text
+Use $ai-to-figma to treat this Figma frame as a visual-language reference, replan an onboarding page, and create a new Figma Design file for the result.
+```
+
+See [examples/prompts.md](examples/prompts.md) for more scenarios. Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
+
+### Project Structure
+
+- [SKILL.md](SKILL.md): triggers, routing, hard rules, and stop conditions.
+- [`references/`](references/): workflow, canvas, asset, HTML, Figma capture, and recovery specifications.
+- [`assets/`](assets/): capture-safe HTML shell and `design.md` template.
+- [`scripts/`](scripts/): scaffolding, preview, HTML validation, solid-background removal, and alpha validation.
+- [`tests/`](tests/): Node and Python automated tests.
+- [README.zh-CN.md](README.zh-CN.md): standalone Chinese reading version; the root README is the bilingual source of truth.
+
+### Development and Verification
+
+```bash
+npm test
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
+```
+
+Repository tests cover Web/iOS scaffolds, iOS system chrome, remote-dependency rejection, temporary preview injection, pure-white/green/magenta background removal, enclosed-hole removal, alpha safety distance, and source-file protection.
+
+Real end-to-end verification creates a Figma Design test file and captures one Web page plus one complete iOS long page. Capture IDs are single-use, and the test file is not deleted automatically.
+
+### Limits and Failure Boundaries
+
+- The workflow stops when an official logo cannot be found; it never invents one or crops one from a screenshot.
+- Identity-critical products, people, packages, or mascots require an original or first-party asset.
+- The workflow stops and explains when glass, smoke, or another genuinely translucent subject cannot be removed reliably; ordinary subjects do not trigger a complex pipeline.
+- After a Figma write failure, only one evidence-based correction is allowed, using a new capture ID.
+
+### License
+
+This project uses the MIT License with copyright held by AItoFigma contributors. See [LICENSE](LICENSE).
+
+[中文](#中文) · [Back to top](#ai-to-figma)
