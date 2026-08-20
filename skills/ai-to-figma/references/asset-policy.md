@@ -11,6 +11,19 @@ Classify every visual as one of:
 
 Record the classification in `design.md`.
 
+Classify identity fidelity and composition importance independently. “Not a brand asset” does not mean “code-native decoration.” An abstract subject can still be the screen's hero illustration.
+
+## Choose the implementation medium
+
+Choose by visual role and fidelity, not by whether CSS could approximate the silhouette.
+
+- Treat a visual as a generated or sourced image asset when it is the primary focal point, occupies a substantial hero area, or carries the screen's atmosphere or product character through layered lighting, volumetric shading, translucency, texture, or illustrative detail.
+- Treat a visual as code-native only when it is subordinate decoration or UI structure and a few stable primitives can reproduce its important appearance without flattening the reference.
+- In reconstruction mode, preserve the reference's asset role. Do not replace a rich hero illustration with a generic gradient construction merely because both contain circles, lines, or other simple geometry.
+- When uncertain, compare the likely visual loss: use an image asset for composition-critical art; use HTML/CSS/inline SVG for layout, controls, backgrounds, and supporting decoration.
+
+Examples: a central glowing planet with a translucent body, orbital trail, bloom, and focal sparkle is hero illustration; a small gradient orb used as a badge background is code-native decoration.
+
 ## Logos and brand marks
 
 Never generate, crop from a UI screenshot, or approximately redraw an existing logo.
@@ -38,9 +51,13 @@ Preserve the source under `assets/originals/`. Create optimized or transparent d
 
 Build UI components, charts, status bars, gradients, grids, badges, dividers, simple geometric texture, and ordinary text in HTML/CSS/inline SVG. Build generic product-interface icons with MingCute Core according to `icon-system.md`. Do not call image generation for them.
 
+The presence of gradients or simple geometry alone is insufficient for this classification. This category excludes composition-critical hero art and rich illustration, even when their outer silhouette could be recreated with CSS.
+
 ## Generated subjects
 
 Generate only when the source is missing, identity fidelity is not required, and the subject materially contributes to the composition or meaning. Suitable subjects include people, avatars, generic mascots, product-style renders, photos, rich illustrations, and scene thumbnails.
+
+Abstract hero subjects qualify. In reconstruction mode, generate them to match the reference's visual role and treatment rather than copying the whole screenshot or embedding surrounding UI.
 
 Generate each distinct asset separately. Do not put UI copy, buttons, logos, trademarks, or required page backgrounds inside the bitmap. Persist the selected final into the task workspace and record the exact prompt.
 

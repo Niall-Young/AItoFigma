@@ -2,7 +2,7 @@
 
 ## Screenshot or image reference
 
-Inspect the whole reference. Record canvas class, scroll state, hierarchy, alignment anchors, grid, spacing rhythm, typography, colors, surfaces, borders, elevation, imagery, icons, visible text, and component states.
+Inspect the whole reference. Record canvas class, scroll state, hierarchy, alignment anchors, grid, spacing rhythm, typography, colors, surfaces, borders, elevation, imagery, icons, visible text, and component states. Explicitly identify the visual focal point and every composition-critical image role before choosing an implementation medium.
 
 Do not crop regions into final assets. A reference image is evidence for reconstruction or style extraction, not an asset sheet.
 

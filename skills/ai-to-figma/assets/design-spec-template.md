@@ -52,6 +52,7 @@
 
 ### Asset: <name>
 - Role:
+- Composition critical: yes | no
 - Identity critical: yes | no
 - Transparency required: yes | no
 - Source type: user original | project asset | first-party URL | image generation

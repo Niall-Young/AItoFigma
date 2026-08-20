@@ -25,6 +25,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 - 先写 `design.md`，再实现单入口 `index.html`。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
+- 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
 - 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
 - 本地预览通过后才创建一次性 Figma capture ID；写入后必须回读元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
@@ -130,6 +131,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Creates `design.md` before the single-entry `index.html`.
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
+- Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
 - Generated transparent assets start as isolated subjects on pure white by default; near-white subjects use pure green or magenta before local removal and alpha validation.
 - Creates a single-use Figma capture ID only after local preview passes, then reads back metadata and screenshots after writing.
 - The first release supports Figma Design only, not FigJam, Slides, or Make.

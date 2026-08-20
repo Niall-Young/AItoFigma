@@ -46,6 +46,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not generate, invent, or approximately redraw an existing brand or product logo.
 - Do not regenerate an identity-critical product, person, package, or mascot and present it as the original.
 - Do not use an unvalidated transparent asset.
+- Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
