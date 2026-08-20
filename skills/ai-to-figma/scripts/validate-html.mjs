@@ -2,6 +2,7 @@
 
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
+import { validateDesign } from "./lib/visual-plan.mjs";
 
 function parseArgs(argv) {
   const values = {};
@@ -81,7 +82,53 @@ async function localAssetErrors(html, htmlPath) {
   return errors;
 }
 
-async function validate(file, device) {
+function visualElements(html) {
+  const elements = [];
+  const tagPattern = /<([a-z][a-z0-9:-]*)\b([^>]*)>/gi;
+  for (const match of html.matchAll(tagPattern)) {
+    const idMatch = /\bdata-visual-id\s*=\s*["']([^"']+)["']/i.exec(match[2]);
+    if (idMatch) elements.push({ id: idMatch[1], tag: match[1].toLowerCase(), attributes: match[2] });
+  }
+  return elements;
+}
+
+async function visualPlanErrors(html, designPath) {
+  const errors = [];
+  const design = await validateDesign(designPath);
+  if (!design.valid) {
+    return design.errors.map((error) => `Design asset gate is not ready: ${error}`);
+  }
+
+  const elements = visualElements(html);
+  const declared = new Map(design.assets.map((asset) => [asset.id, asset]));
+  const implemented = new Set(elements.map((element) => element.id));
+  for (const id of declared.keys()) {
+    if (!implemented.has(id)) errors.push(`Missing data-visual-id in HTML: ${id}`);
+  }
+  for (const id of implemented) {
+    if (!declared.has(id)) errors.push(`Undeclared data-visual-id in HTML: ${id}`);
+  }
+
+  const fileMethods = new Set(["user-original", "project-asset", "first-party", "image-generation"]);
+  for (const [id, asset] of declared) {
+    const matches = elements.filter((element) => element.id === id);
+    if (fileMethods.has(asset.method)) {
+      const hasExpectedMedia = matches.some((element) => {
+        if (!new Set(["img", "source"]).has(element.tag)) return false;
+        const source = /\b(?:src|srcset)\s*=\s*["']([^"']+)["']/i.exec(element.attributes)?.[1] || "";
+        return source.split(",").some((candidate) => candidate.trim().split(/\s+/)[0].split(/[?#]/)[0] === asset.finalReference);
+      });
+      if (!hasExpectedMedia) errors.push(`Visual asset ${id} must use ${asset.finalReference} on an img or source element`);
+    }
+    if (new Set(["mingcute-svg", "inline-svg"]).has(asset.method)
+      && !matches.some((element) => element.tag === "svg")) {
+      errors.push(`Visual asset ${id} must be implemented as inline SVG`);
+    }
+  }
+  return errors;
+}
+
+async function validate(file, device, designPath) {
   const htmlPath = path.resolve(file);
   const html = await readFile(htmlPath, "utf8");
   const errors = [];
@@ -130,6 +177,7 @@ async function validate(file, device) {
   }
 
   errors.push(...await localAssetErrors(html, htmlPath));
+  errors.push(...await visualPlanErrors(html, path.resolve(designPath)));
   if (!/document\.fonts\s*\?\s*document\.fonts\.ready|document\.fonts\.ready/i.test(html)) {
     warnings.push("No explicit document.fonts.ready capture gate found");
   }
@@ -141,7 +189,8 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.file) throw new Error("--file is required");
   if (!args.device) throw new Error("--device is required");
-  const result = await validate(args.file, args.device);
+  if (!args.design) throw new Error("--design is required");
+  const result = await validate(args.file, args.device, args.design);
   if (args.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   else {
     for (const error of result.errors) process.stderr.write(`ERROR: ${error}\n`);

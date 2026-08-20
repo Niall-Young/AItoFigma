@@ -8,6 +8,8 @@
 - Mobile has exactly one status bar, content region, home area, and home indicator with the required measurements.
 - The root and every critical band have visible opaque fills.
 - Every local asset exists and every image loads.
+- Every Visual Asset Plan ID appears in HTML through `data-visual-id`, and every HTML visual ID is declared in the plan.
+- File-backed rows use the exact recorded local image path; MingCute and inline-SVG rows are implemented as inline `<svg>` elements.
 - No required content depends on a remote runtime.
 
 ## Local visual checks
@@ -16,7 +18,7 @@ Inspect the exact-width full-page render. Check visual hierarchy, fidelity mode,
 
 ## Asset checks
 
-Confirm each HTML asset matches a passed record in `design.md`. Compare first-party logo versions with the reference. For alpha assets, inspect white, black, checkerboard, and real-background composites. Reject background rectangles, halos, key-color spill, cropped subjects, unintended transparent holes, or baked shadows.
+Confirm each HTML asset matches a `ready` row in `design.md`. Compare first-party logo versions with the reference. For alpha assets, inspect white, black, checkerboard, and real-background composites. Reject background rectangles, halos, key-color spill, cropped subjects, unintended transparent holes, baked shadows, undeclared visuals, or code-native substitutes for file-backed art.
 
 ## Figma checks
 

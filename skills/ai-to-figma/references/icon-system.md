@@ -29,16 +29,17 @@ Inline one name and style at a time. The helper replaces every matching placehol
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" \
   --file .ai-to-figma/example/index.html \
   --name home-1 \
-  --style regular
+  --style regular \
+  --visual-id home-icon
 ```
 
-Use only `regular` or `filled`. Resolve icon names from the installed Core catalogue. Do not import `@mingcute/*` from task HTML, use the icon-font package, retain placeholders, or load icons at page runtime.
+Use only `regular` or `filled`. Set `--visual-id` to the matching Visual Asset Plan ID so the generated `<svg>` participates in HTML validation. Resolve icon names from the installed Core catalogue. Do not import `@mingcute/*` from task HTML, use the icon-font package, retain placeholders, or load icons at page runtime.
 
 Keep icons decorative when nearby text or the owning control already provides an accessible name. Give icon-only controls an `aria-label`; do not add a duplicate label to their SVG.
 
 ## Design record
 
-Record the pinned `@mingcute/svg` version, each icon name, and every Regular/Filled state mapping in `design.md`. Record deviations such as device-native system chrome or official brand assets separately.
+Record the pinned `@mingcute/svg` version, visual ID, icon name, and every Regular/Filled state mapping in the Visual Asset Plan in `design.md`. Record deviations such as device-native system chrome or official brand assets as their own rows.
 
 ## License and provenance
 

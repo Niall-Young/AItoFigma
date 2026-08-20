@@ -36,38 +36,33 @@
 - Icon treatment:
 - Image treatment:
 
-## Icons
-- Library: MingCute Core
-- Package version: {{MINGCUTE_VERSION}}
-- Default style: regular
-- Icons:
-  - <semantic role>: <icon-name> — regular | filled | regular → filled
-- Exceptions: none
-
 ## Content
 - Visible copy:
 - Inferred or provisional copy:
 
-## Assets
+## Visual Asset Plan
+- Inventory result: <populated-or-none>
+- MingCute package version: {{MINGCUTE_VERSION}}
 
-### Asset: <name>
-- Role:
-- Composition critical: yes | no
-- Identity critical: yes | no
-- Transparency required: yes | no
-- Source type: user original | project asset | first-party URL | image generation
-- Source path or URL:
+| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| <asset-id> | <visual-and-location> | <role> | <yes-or-no> | <yes-or-no> | <method> | <source-or-action> | <yes-no-or-n-a> | <final-reference> | <status> |
+
+## Asset Evidence
+
+### <asset-id>
+- Source provenance:
 - Retrieval date:
+- Generation prompt:
 - Processing:
-- Final file:
-- Display size:
-- Validation: pending | passed | blocked
-- Notes:
+- Validation evidence:
+- Limitations:
 
 ## HTML implementation
 - Root structure:
 - Repeated structures:
 - Local asset references:
+- Visual ID mappings:
 - Capture readiness:
 
 ## Acceptance criteria

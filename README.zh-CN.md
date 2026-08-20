@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先生成 `design.md`，再实现无远程运行时依赖的静态 HTML；完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先生成 `design.md`、输出统一的视觉资产决策表，并在所有资产就绪后才初始化无远程运行时依赖的静态 HTML；完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
 
 项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
 
@@ -13,7 +13,8 @@
 - PC Web 固定宽 `1440px`、最小高 `900px`，内容可自然增高。
 - iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
-- 先写 `design.md`，再实现单入口 `index.html`。
+- 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
+- 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
@@ -70,6 +71,17 @@ npm install --omit=dev --prefix skills/ai-to-figma
 ```
 
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
+
+运行采用严格两阶段。脚手架不会创建 HTML；先补全并解析资产表、准备好全部文件，再初始化 HTML：
+
+```bash
+node skills/ai-to-figma/scripts/scaffold.mjs --device web --slug landing-page
+node skills/ai-to-figma/scripts/validate-design.mjs --file .ai-to-figma/landing-page/design.md
+node skills/ai-to-figma/scripts/init-html.mjs --dir .ai-to-figma/landing-page
+node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
+```
+
+`planned`、`resolving` 或 `blocked` 状态都不能通过资产门；找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
 
 ## 项目结构
 

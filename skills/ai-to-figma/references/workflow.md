@@ -16,17 +16,19 @@ Choose one mode:
 
 Run the bundled `scripts/scaffold.mjs` from the Skill directory with a stable slug and device. Work only inside the resulting `.ai-to-figma/<slug>/` directory. Never overwrite an existing task directory.
 
-Complete `design.md` using `references/design-spec.md` before editing `index.html`.
+The scaffold creates `design.md`, asset directories, and `validation-report.json`; it must not create `index.html`. Complete `design.md` using `references/design-spec.md` before HTML exists.
 
 ## 3. Resolve assets
 
-Build an asset inventory before HTML implementation. Resolve first-party logos and identity-critical product media before deciding whether image generation is needed. Follow `asset-policy.md` and `transparent-assets.md`.
+Inventory every distinct non-text visual in the Visual Asset Plan before HTML implementation, including hero art, logos, photos, illustrations, avatars, thumbnails, generic icons, device-native visuals, and composition-significant CSS or inline SVG. Show the completed decision table to the user, then continue automatically unless an item is blocked.
 
-Hard gate: every final image must have provenance, a final local path, and a validation status in `design.md`.
+Resolve first-party logos and identity-critical product media before deciding whether image generation is needed. Generate, localize, process, and inspect every file asset; record evidence keyed by asset ID. Follow `asset-policy.md` and `transparent-assets.md`.
+
+Hard gate: every row must be `ready`. Run `scripts/validate-design.mjs`, then `scripts/init-html.mjs`; never create HTML directly. If any row is `blocked`, stop and report the required user action.
 
 ## 4. Build and review HTML
 
-Follow `canvas-specs.md` and `html-authoring.md`. Run the bundled `scripts/validate-html.mjs` and `scripts/serve-preview.mjs` from the Skill directory, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, and visual mismatch before Figma work.
+Follow `canvas-specs.md` and `html-authoring.md`. Mark each implementation with the matching `data-visual-id`. Run `scripts/validate-html.mjs` with both `--file` and `--design`, then run `scripts/serve-preview.mjs`, render at the target width, and inspect the full page. Fix missing backgrounds, clipped text, broken assets, overflow, visual-plan mismatches, and visual mismatch before Figma work.
 
 Hard gate: do not request a capture while the local validation report has errors or the visual review is incomplete.
 

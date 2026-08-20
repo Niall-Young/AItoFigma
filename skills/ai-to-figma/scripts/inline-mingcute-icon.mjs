@@ -31,6 +31,14 @@ function validateStyle(value) {
   return value;
 }
 
+function validateVisualId(value) {
+  if (value === undefined) return null;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+    throw new Error("--visual-id must be a kebab-case Visual Asset Plan ID");
+  }
+  return value;
+}
+
 function normalizeCanonicalPaint(source) {
   return source
     .replace(/<div\b([^>]*)\/>/g, "<div$1></div>")
@@ -43,7 +51,7 @@ function normalizeCanonicalPaint(source) {
     .replace(/rgb\(16 22 31\)/g, "currentColor");
 }
 
-function prepareSvg(source, name, style) {
+function prepareSvg(source, name, style, visualId) {
   const normalized = normalizeCanonicalPaint(source);
   if (!/^<svg\b/i.test(normalized.trim())) throw new Error("MingCute source is not an SVG document");
   if (!/\bviewBox=["']0 0 24 24["']/i.test(normalized)) throw new Error("MingCute SVG must use viewBox 0 0 24 24");
@@ -61,6 +69,7 @@ function prepareSvg(source, name, style) {
     ' focusable="false"',
     ` data-mingcute-icon="${name}"`,
     ` data-mingcute-style="${style}"`,
+    visualId ? ` data-visual-id="${visualId}"` : "",
   ].join(""));
 }
 
@@ -86,6 +95,7 @@ async function main() {
 
   const name = validateName(args.name);
   const style = validateStyle(args.style);
+  const visualId = validateVisualId(args["visual-id"]);
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const skillDir = path.resolve(scriptDir, "..");
   const manifest = JSON.parse(await readFile(path.join(skillDir, "package.json"), "utf8"));
@@ -115,8 +125,8 @@ async function main() {
   const file = path.resolve(args.file);
   const html = await readFile(file, "utf8");
   const marker = new RegExp(`<!--\\s*mingcute:${style}:${name}\\s*-->`, "g");
-  const replacements = await replaceAtomically(file, html, marker, prepareSvg(iconSource, name, style));
-  process.stdout.write(`${JSON.stringify({ file, name, style, version, replacements })}\n`);
+  const replacements = await replaceAtomically(file, html, marker, prepareSvg(iconSource, name, style, visualId));
+  process.stdout.write(`${JSON.stringify({ file, name, style, visualId, version, replacements })}\n`);
 }
 
 main().catch((error) => {

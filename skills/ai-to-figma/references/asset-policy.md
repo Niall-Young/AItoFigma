@@ -9,7 +9,9 @@ Classify every visual as one of:
 - code-native UI or decoration;
 - missing non-identity subject that may be generated.
 
-Record the classification in `design.md`.
+Record every non-text visual in the Visual Asset Plan in `design.md`. Use one stable kebab-case ID per distinct visual; repeated uses may share an ID. Inventory composition-significant CSS and inline SVG as well as file assets and icons. Leave plain fills, ordinary borders, and routine shadow tokens in the visual system.
+
+Use only these implementation methods: `user-original`, `project-asset`, `first-party`, `image-generation`, `mingcute-svg`, `inline-svg`, `html-css`, and `device-native`. Move each row through `planned` or `resolving` to `ready`; use `blocked` only when work cannot continue without user action. Never initialize HTML while any row is not `ready`.
 
 Classify identity fidelity and composition importance independently. “Not a brand asset” does not mean “code-native decoration.” An abstract subject can still be the screen's hero illustration.
 
@@ -23,6 +25,8 @@ Choose by visual role and fidelity, not by whether CSS could approximate the sil
 - When uncertain, compare the likely visual loss: use an image asset for composition-critical art; use HTML/CSS/inline SVG for layout, controls, backgrounds, and supporting decoration.
 
 Examples: a central glowing planet with a translucent body, orbital trail, bloom, and focal sparkle is hero illustration; a small gradient orb used as a badge background is code-native decoration.
+
+Display the decision table to the user before resolving assets. Continue without waiting for confirmation unless a source, identity, processing, or validation blocker arises.
 
 ## Logos and brand marks
 

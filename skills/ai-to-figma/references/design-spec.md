@@ -1,6 +1,6 @@
 # Design specification
 
-Copy `assets/design-spec-template.md` into the task directory as `design.md`. Complete it before HTML implementation and update it when visual verification changes the design.
+Copy `assets/design-spec-template.md` into the task directory as `design.md`. Complete and validate it before creating `index.html`, then update it when visual verification changes the design.
 
 The spec is an implementation contract, not brainstorming notes.
 
@@ -12,46 +12,45 @@ The spec is an implementation contract, not brainstorming notes.
 - Web or mobile canvas and any explicit override.
 - Section order and component hierarchy.
 - Color roles, typography, spacing, radii, borders, shadows, and background layers.
-- MingCute package version, icon names, and Regular/Filled state mappings.
+- A complete visual asset plan covering imagery, icons, device-native visuals, and composition-significant CSS or inline-SVG decoration.
 - Visible copy and required states.
 - iOS status-bar and home-indicator colors for mobile.
 - Asset provenance and transparency requirements.
 - Local implementation and capture constraints.
 - Known approximations and measurable acceptance checks.
 
-## Asset record
+## Visual asset plan
 
-Create one record per non-generic image:
-
-```markdown
-### Asset: <name>
-- Role:
-- Composition critical: yes | no
-- Identity critical: yes | no
-- Transparency required: yes | no
-- Source type: user original | project asset | first-party URL | image generation
-- Source path or URL:
-- Retrieval date:
-- Processing:
-- Final file:
-- Display size:
-- Validation: pending | passed | blocked
-- Notes:
-```
-
-Do not mark an asset passed until the exact file referenced by HTML has been inspected. Generated-image chat previews and files outside the task workspace are not final assets.
-
-## Icon record
-
-Use MingCute Core for generic interface icons and record the exact authoring inputs:
+Create one row per distinct non-text visual. Repeated uses of the same asset may share a row. Keep plain fills, ordinary borders, and routine shadow tokens in the visual system; inventory hero art, logos, photos, illustrations, avatars, thumbnails, icons, device-native system visuals, and composition-significant CSS or inline SVG.
 
 ```markdown
-- Library: MingCute Core
-- Package version:
-- Default style: regular
-- Icons:
-  - <semantic role>: <icon-name> — regular | filled | regular → filled
-- Exceptions: device-native system chrome | official brand asset | none
+## Visual Asset Plan
+- Inventory result: populated | none
+- MingCute package version: <exact version>
+
+| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hero-planet | 首屏中央星球 | 主视觉 | yes | no | image-generation | 生成并验证透明主体 | yes | assets/final/hero-planet.png | ready |
+| menu-icon | 左上菜单 | 导航入口 | no | no | mingcute-svg | 使用 MingCute Core | n/a | name=menu; style=regular; version=3.0.2 | ready |
+| ambient-glow | 首屏背景光晕 | 氛围装饰 | no | no | html-css | CSS radial-gradient | n/a | selector=.ambient-glow | ready |
 ```
 
-Do not list logos, product marks, people, or avatars as MingCute icons.
+Use only these methods: `user-original`, `project-asset`, `first-party`, `image-generation`, `mingcute-svg`, `inline-svg`, `html-css`, and `device-native`. Use only `planned`, `resolving`, `ready`, or `blocked` for status. Display the completed decision table to the user, then continue automatically unless an item becomes blocked.
+
+Before HTML initialization, resolve every row to `ready`. Store image outputs under `assets/final/`; put the exact `name=<name>; style=<regular|filled>; version=<x.y.z>` string in the final-reference column for MingCute; put `selector=<selector>` or an equally specific element reference there for code-native methods. Use the source/action column for acquisition or implementation instructions. An explicit empty inventory is allowed only for a web screen with no non-text visuals. Mobile must inventory its system visuals.
+
+For generated, downloaded, or processed assets, add evidence keyed by the same ID:
+
+```markdown
+## Asset Evidence
+
+### hero-planet
+- Source provenance: image generation
+- Retrieval date: 2026-08-20
+- Generation prompt: <exact prompt>
+- Processing: isolated subject, background removal, alpha validation
+- Validation evidence: <local preview paths and inspection result>
+- Limitations: none
+```
+
+Do not mark an asset ready until the exact final file has been inspected. Generated-image chat previews and files outside the task workspace are not final assets. Do not list logos, product marks, people, or avatars as MingCute icons.

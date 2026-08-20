@@ -10,11 +10,12 @@ Turn a design brief or visual reference into validated static HTML, then capture
 ## Core contract
 
 1. Resolve the brief, reference role, target-file role, fidelity mode, and device before building.
-2. Create `design.md` before `index.html`; keep the spec synchronized with implementation changes.
-3. Use static HTML, inline CSS, and only small amounts of native JavaScript. Do not introduce React or a remote runtime.
-4. Validate the rendered page locally before requesting a Figma capture.
-5. Use Figma MCP `generate_figma_design` as the delivery path. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
-6. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
+2. Scaffold `design.md` without creating `index.html`; inventory every non-text visual in the Visual Asset Plan and show the table to the user.
+3. Resolve every visual asset to `ready`, validate the plan, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
+4. Use static HTML, inline CSS, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; do not introduce React or a remote runtime.
+5. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
+6. Use Figma MCP `generate_figma_design` as the delivery path. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
+7. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
 
 ## Input roles
 
@@ -47,6 +48,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not regenerate an identity-critical product, person, package, or mascot and present it as the original.
 - Do not use an unvalidated transparent asset.
 - Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
+- Do not create `index.html` before the Visual Asset Plan passes or continue while any visual is planned, resolving, or blocked.
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
@@ -60,8 +62,10 @@ Resolve the directory containing this `SKILL.md` as `AI_TO_FIGMA_SKILL_DIR`. Use
 AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
 npm install --omit=dev --prefix "$AI_TO_FIGMA_SKILL_DIR"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
-node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-figma/landing-page/index.html --name home-1 --style regular
-node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-design.mjs" --file .ai-to-figma/landing-page/design.md
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/init-html.mjs" --dir .ai-to-figma/landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-figma/landing-page/index.html --name home-1 --style regular --visual-id home-icon
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews
