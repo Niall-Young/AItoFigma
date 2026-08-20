@@ -29,7 +29,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
-- 透明生成资产默认从孤立主体和纯白底开始；主体接近白色时改用纯绿或纯洋红，再通过本地脚本去底和校验 alpha。
+- 透明生成资产按主体的明暗与材质自适应选择纯黑、纯白、纯绿或纯洋红底；实心、浅色柔光、深色柔光和混合明暗半透明主体分别使用对应的本地去底模式并校验 alpha。
 - 本地预览通过后才创建一次性 Figma capture ID；捕获 URL 固定选择唯一的 `[data-figma-capture-root]`，不会把浏览器 viewport 或预览背景转成外层 Figma 框。写入后必须回读顶层节点的元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
 
@@ -134,7 +134,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 
 - 找不到官方 Logo 时停止，不会臆造或从截图裁切。
 - 要求身份完全一致的产品、人物、包装或吉祥物必须提供原件或第一方资产。
-- 玻璃、烟雾等真实半透明主体无法可靠去底时会停止并说明，不会为普通主体引入复杂流程。
+- 浅色、深色及不与键色冲突的混合明暗半透明主体可使用专用 matte 模式；主体与所有安全键色冲突或一次针对性修正后仍失败时会停止并说明。
 - Figma 写入失败后只允许一次有依据的修正，并使用新的 capture ID 重试。
 
 ### 许可证
@@ -166,7 +166,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
 - Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
-- Generated transparent assets start as isolated subjects on pure white by default; near-white subjects use pure green or magenta before local removal and alpha validation.
+- Generated transparent assets choose pure black, white, green, or magenta from the subject's lightness and material. Solid, light-glow, dark-glow, and mixed-lightness translucent subjects use matching local removal modes before alpha validation.
 - Creates a single-use Figma capture ID only after local preview passes. The capture URL is fixed to the one `[data-figma-capture-root]`, so the browser viewport and preview background cannot become an outer Figma frame. After writing, it reads back metadata and a screenshot for the generated top-level node.
 - The first release supports Figma Design only, not FigJam, Slides, or Make.
 
@@ -271,7 +271,7 @@ Smoke tests, temporary fixtures, generated previews, and real end-to-end capture
 
 - The workflow stops when an official logo cannot be found; it never invents one or crops one from a screenshot.
 - Identity-critical products, people, packages, or mascots require an original or first-party asset.
-- The workflow stops and explains when glass, smoke, or another genuinely translucent subject cannot be removed reliably; ordinary subjects do not trigger a complex pipeline.
+- Dedicated matte modes handle predominantly light, predominantly dark, and collision-free mixed-lightness translucent subjects. The workflow stops when every safe key conflicts with the subject or one evidence-based correction still fails.
 - After a Figma write failure, only one evidence-based correction is allowed, using a new capture ID.
 
 ### License

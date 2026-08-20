@@ -11,10 +11,18 @@ from PIL import Image, ImageFilter
 
 
 NAMED_KEYS = {
+    "black": (0, 0, 0),
     "white": (255, 255, 255),
     "green": (0, 255, 0),
     "magenta": (255, 0, 255),
 }
+
+MODES = (
+    "solid-key",
+    "light-on-black",
+    "dark-on-white",
+    "chroma-matte",
+)
 
 
 def parse_key(value, image):
@@ -24,7 +32,7 @@ def parse_key(value, image):
     if lowered.startswith("#") and len(lowered) == 7:
         return tuple(int(lowered[index:index + 2], 16) for index in (1, 3, 5))
     if lowered != "auto":
-        raise ValueError("--key must be auto, white, green, magenta, or #RRGGBB")
+        raise ValueError("--key must be auto, black, white, green, magenta, or #RRGGBB")
 
     width, height = image.size
     step = max(1, min(width, height) // 100)
@@ -80,7 +88,50 @@ def unmatte(channel, key_channel, alpha):
     return max(0, min(255, round(value)))
 
 
-def remove_background(image, key, transparent_threshold, opaque_threshold, despill, edge_contract, connected_only):
+def matte_alpha(rgb, key, mode, transparent_threshold, opaque_threshold):
+    if mode == "solid-key":
+        delta = distance(rgb, key)
+        if delta <= transparent_threshold:
+            return 0.0
+        if delta >= opaque_threshold:
+            return 1.0
+        return (delta - transparent_threshold) / (opaque_threshold - transparent_threshold)
+
+    if mode == "light-on-black":
+        foreground_signal = max(rgb)
+    elif mode == "dark-on-white":
+        foreground_signal = 255 - min(rgb)
+    elif key == NAMED_KEYS["green"]:
+        foreground_signal = max(rgb[0], rgb[2], 255 - rgb[1])
+    else:
+        foreground_signal = max(rgb[1], 255 - rgb[0], 255 - rgb[2])
+
+    if foreground_signal <= transparent_threshold:
+        return 0.0
+    return foreground_signal / 255.0
+
+
+def validate_mode(mode, key, connected_only):
+    if mode == "light-on-black" and key != NAMED_KEYS["black"]:
+        raise ValueError("--mode light-on-black requires a pure black key")
+    if mode == "dark-on-white" and key != NAMED_KEYS["white"]:
+        raise ValueError("--mode dark-on-white requires a pure white key")
+    if mode == "chroma-matte" and key not in (NAMED_KEYS["green"], NAMED_KEYS["magenta"]):
+        raise ValueError("--mode chroma-matte requires a pure green or pure magenta key")
+    if connected_only and mode != "solid-key":
+        raise ValueError("--connected-only is supported only with --mode solid-key")
+
+
+def remove_background(
+    image,
+    key,
+    mode,
+    transparent_threshold,
+    opaque_threshold,
+    despill,
+    edge_contract,
+    connected_only,
+):
     source = image.convert("RGBA")
     width, height = source.size
     source_pixels = source.load()
@@ -94,18 +145,18 @@ def remove_background(image, key, transparent_threshold, opaque_threshold, despi
             if connected is not None and (x, y) not in connected:
                 output[x, y] = (red, green, blue, source_alpha)
                 continue
-            delta = distance((red, green, blue), key)
-            if delta <= transparent_threshold:
-                alpha = 0
-            elif delta >= opaque_threshold:
-                alpha = source_alpha
-            else:
-                alpha = round(source_alpha * (delta - transparent_threshold) / (opaque_threshold - transparent_threshold))
+            matte_fraction = matte_alpha(
+                (red, green, blue),
+                key,
+                mode,
+                transparent_threshold,
+                opaque_threshold,
+            )
+            alpha = round(source_alpha * matte_fraction)
             if despill and 0 < alpha < 255:
-                fraction = alpha / 255.0
-                red = unmatte(red, key[0], fraction)
-                green = unmatte(green, key[1], fraction)
-                blue = unmatte(blue, key[2], fraction)
+                red = unmatte(red, key[0], matte_fraction)
+                green = unmatte(green, key[1], matte_fraction)
+                blue = unmatte(blue, key[2], matte_fraction)
             output[x, y] = (red, green, blue, alpha)
 
     if edge_contract > 0:
@@ -117,10 +168,11 @@ def remove_background(image, key, transparent_threshold, opaque_threshold, despi
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Remove a border-connected solid background and write a transparent PNG.")
+    parser = argparse.ArgumentParser(description="Remove a keyed background or matte and write a transparent PNG.")
     parser.add_argument("--input", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--key", default="auto")
+    parser.add_argument("--mode", choices=MODES, default="solid-key")
     parser.add_argument("--transparent-threshold", type=float, default=12.0)
     parser.add_argument("--opaque-threshold", type=float, default=90.0)
     parser.add_argument("--edge-contract", type=int, default=0)
@@ -139,9 +191,14 @@ def main():
 
     image = Image.open(input_path).convert("RGBA")
     key = parse_key(args.key, image)
+    try:
+        validate_mode(args.mode, key, args.connected_only)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     result = remove_background(
         image,
         key,
+        args.mode,
         args.transparent_threshold,
         args.opaque_threshold,
         not args.no_despill,
@@ -155,6 +212,7 @@ def main():
         "input": str(input_path),
         "output": str(output_path),
         "key": "#%02x%02x%02x" % key,
+        "mode": args.mode,
         "size": list(result.size),
         "alphaExtrema": list(alpha.getextrema()),
         "subjectBounds": list(alpha.getbbox()) if alpha.getbbox() else None,

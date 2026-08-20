@@ -22,7 +22,7 @@ def checkerboard(size, tile=16):
     return image
 
 
-def validate(image, min_padding, corner_threshold):
+def validate(image, min_padding, corner_threshold, source_key="unknown"):
     rgba = image.convert("RGBA")
     alpha = rgba.getchannel("A")
     width, height = rgba.size
@@ -68,8 +68,18 @@ def validate(image, min_padding, corner_threshold):
             red, green, blue, value = pixels[x, y]
             if 0 < value < 255:
                 partial += 1
-                green_spill = green > 96 and green > red * 1.45 and green > blue * 1.45
-                magenta_spill = red > 96 and blue > 96 and green * 1.7 < min(red, blue)
+                green_spill = (
+                    source_key in ("unknown", "green")
+                    and green > 96
+                    and green > red * 1.45
+                    and green > blue * 1.45
+                )
+                magenta_spill = (
+                    source_key in ("unknown", "magenta")
+                    and red > 96
+                    and blue > 96
+                    and green * 1.7 < min(red, blue)
+                )
                 if green_spill or magenta_spill:
                     spill += 1
     if partial and spill / partial > 0.03:
@@ -86,6 +96,7 @@ def validate(image, min_padding, corner_threshold):
         "corners": corners,
         "partialAlphaPixels": partial,
         "suspectedSpillPixels": spill,
+        "sourceKey": source_key,
         "errors": errors,
         "warnings": warnings,
     }
@@ -97,13 +108,18 @@ def main():
     parser.add_argument("--preview-dir", required=True)
     parser.add_argument("--min-padding", type=int, default=1)
     parser.add_argument("--corner-threshold", type=int, default=8)
+    parser.add_argument(
+        "--source-key",
+        choices=("unknown", "black", "white", "green", "magenta"),
+        default="unknown",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
     input_path = Path(args.input).expanduser().resolve()
     preview_dir = Path(args.preview_dir).expanduser().resolve()
     image = Image.open(input_path).convert("RGBA")
-    report = validate(image, args.min_padding, args.corner_threshold)
+    report = validate(image, args.min_padding, args.corner_threshold, args.source_key)
     report["input"] = str(input_path)
     preview_dir.mkdir(parents=True, exist_ok=True)
 

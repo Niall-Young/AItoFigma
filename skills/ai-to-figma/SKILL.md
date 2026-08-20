@@ -75,8 +75,8 @@ node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-fig
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173 --inject-file /task-temp/capture-snippet.html --capture-id <capture-id> --capture-endpoint <capture-endpoint> --capture-delay 1000
-python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png
-python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png --key black --mode light-on-black
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews --source-key black
 ```
 
 The generated task directory, Figma URL, verification result, asset provenance, and remaining limitations are required final outputs.
