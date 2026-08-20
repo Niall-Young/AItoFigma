@@ -61,7 +61,7 @@ HTML 脚手架与预览服务没有第三方 Node 依赖，因此不需要运行
 使用 $ai-to-figma 把这个 Figma 画板作为视觉语言参考，重新规划一个 onboarding 页面，并新建 Figma Design 文件承载结果。
 ```
 
-更多场景见 [skills/ai-to-figma/examples/prompts.md](skills/ai-to-figma/examples/prompts.md)。运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
+运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
 ## 项目结构
 
