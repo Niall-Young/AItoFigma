@@ -1,5 +1,11 @@
 # Repository instructions
 
+## Mandatory workflow for code changes
+
+- Every task that creates, modifies, renames, or deletes code must invoke and complete the `good-readme` Skill workflow.
+- Every task that creates, modifies, renames, or deletes code must invoke and complete the `gitwork` Skill workflow.
+- These two Skill workflows are mandatory for code changes even when the user does not mention them explicitly. They are not required for read-only, research-only, or documentation-only tasks unless the user explicitly requests them. Follow each Skill's own applicability, safety, verification, and reporting requirements.
+
 ## Content boundaries
 
 - Keep repository-level documentation, licensing, and contributor instructions at the project root.
