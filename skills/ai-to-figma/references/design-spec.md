@@ -43,7 +43,7 @@ Create one row per distinct non-text visual. Repeated uses of the same asset may
 
 | ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hero-planet | 首屏中央星球 | 主视觉 | yes | no | image-generation | 生成并验证透明主体 | yes | assets/final/hero-planet.png | ready |
+| hero-planet | 首屏中央星球 | 主视觉 | yes | no | image-generation | GPT Image 2 原生透明生成并验证 alpha | yes | assets/final/hero-planet.png | ready |
 | menu-icon | 左上菜单 | 导航入口 | no | no | mingcute-svg | 使用 MingCute Core | n/a | name=menu; style=regular; version=3.0.2 | ready |
 | ambient-glow | 首屏背景光晕 | 氛围装饰 | no | no | html-css | CSS radial-gradient | n/a | selector=.ambient-glow | ready |
 ```
@@ -58,10 +58,12 @@ For generated, downloaded, or processed assets, add evidence keyed by the same I
 ## Asset Evidence
 
 ### hero-planet
-- Source provenance: image generation
+- Source provenance: GPT Image 2 image generation
 - Retrieval date: 2026-08-20
+- Generation path: <model or tool path>
 - Generation prompt: <exact prompt>
-- Processing: isolated subject, background removal, alpha validation
+- Native transparency: requested; output=<PNG or WebP>
+- Processing: GPT Image 2 native transparency, alpha validation
 - Validation evidence: <local preview paths and inspection result>
 - Limitations: none
 ```

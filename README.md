@@ -31,7 +31,7 @@ Turn a product brief, reference image, or Figma reference frame into an approved
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
 - 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
-- 透明生成资产按主体的明暗与材质自适应选择纯黑、纯白、纯绿或纯洋红底；实心、浅色柔光、深色柔光和混合明暗半透明主体分别使用对应的本地去底模式并校验 alpha。
+- GPT Image 2 生成资产直接请求原生透明背景和 PNG/WebP alpha，不再生成键色底后本地抠图；最终文件仍须通过透明边角、主体边界和实际页面合成校验。
 - 本地预览通过后才创建一次性 Figma capture ID；捕获 URL 固定选择唯一的 `[data-figma-capture-root]`，不会把浏览器 viewport 或预览背景转成外层 Figma 框。写入后必须回读顶层节点的元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
 
@@ -42,7 +42,7 @@ Turn a product brief, reference image, or Figma reference frame into an approved
 - Codex Skills 运行环境。
 - 已连接并具有写权限的 Figma MCP。
 - Node.js 与 npm，用于脚手架、MingCute 图标内联、预览服务和 HTML 校验。
-- Python 3；只有图片去底和 alpha 校验需要 `Pillow>=10.0.0`。
+- Python 3；透明资产 alpha 校验及旧素材纯色背景兼容去底需要 `Pillow>=10.0.0`。
 
 #### 安装 Skill
 
@@ -53,7 +53,7 @@ mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
 ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
-需要处理透明图片时安装 Pillow：
+需要验证透明图片或兼容处理旧素材纯色背景时安装 Pillow：
 
 ```bash
 python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
@@ -138,7 +138,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 - 找不到官方 Logo 时停止，不会臆造或从截图裁切。
 - 风格借鉴或自主设计没有用户明确批准的视觉稿时停止；批准稿不能直接成为最终页面图片。
 - 要求身份完全一致的产品、人物、包装或吉祥物必须提供原件或第一方资产。
-- 浅色、深色及不与键色冲突的混合明暗半透明主体可使用专用 matte 模式；主体与所有安全键色冲突或一次针对性修正后仍失败时会停止并说明。
+- GPT Image 2 原生透明输出未通过 alpha 校验时只允许一次针对性重生成；用户或第一方旧素材仅在背景纯色且可分离时兼容本地去底，复杂边缘无法可靠处理时停止并要求透明原件。
 - Figma 写入失败后只允许一次有依据的修正，并使用新的 capture ID 重试。
 
 ### 许可证
@@ -172,7 +172,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
 - Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
-- Generated transparent assets choose pure black, white, green, or magenta from the subject's lightness and material. Solid, light-glow, dark-glow, and mixed-lightness translucent subjects use matching local removal modes before alpha validation.
+- GPT Image 2 assets request native transparent backgrounds and PNG/WebP alpha directly instead of generating a keyed background for local removal. The final file still must pass transparent-corner, subject-edge, and real-page composite checks.
 - Creates a single-use Figma capture ID only after local preview passes. The capture URL is fixed to the one `[data-figma-capture-root]`, so the browser viewport and preview background cannot become an outer Figma frame. After writing, it reads back metadata and a screenshot for the generated top-level node.
 - The first release supports Figma Design only, not FigJam, Slides, or Make.
 
@@ -183,7 +183,7 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - A Codex Skills runtime.
 - A connected Figma MCP account with write access.
 - Node.js and npm for scaffolding, MingCute icon inlining, preview serving, and HTML validation.
-- Python 3; only background removal and alpha validation require `Pillow>=10.0.0`.
+- Python 3; transparent-asset alpha validation and legacy flat-background removal require `Pillow>=10.0.0`.
 
 #### Install the Skill
 
@@ -194,7 +194,7 @@ mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
 ln -s "/absolute/path/to/AItoFigma/skills/ai-to-figma" "${CODEX_HOME:-$HOME/.codex}/skills/ai-to-figma"
 ```
 
-Install Pillow only when transparent-image processing is needed:
+Install Pillow when validating transparent images or processing a legacy flat-background asset:
 
 ```bash
 python3 -m pip install -r skills/ai-to-figma/requirements-image.txt
@@ -279,7 +279,7 @@ Smoke tests, temporary fixtures, generated previews, and real end-to-end capture
 - The workflow stops when an official logo cannot be found; it never invents one or crops one from a screenshot.
 - Adaptation and independent design stop without an explicitly approved preview, and that preview can never become the final page bitmap.
 - Identity-critical products, people, packages, or mascots require an original or first-party asset.
-- Dedicated matte modes handle predominantly light, predominantly dark, and collision-free mixed-lightness translucent subjects. The workflow stops when every safe key conflicts with the subject or one evidence-based correction still fails.
+- A GPT Image 2 native-transparent result gets at most one targeted regeneration after failed alpha validation. Local removal remains compatible only with user-provided or first-party legacy assets that have a flat, separable background; complex edges require a proper alpha source.
 - After a Figma write failure, only one evidence-based correction is allowed, using a new capture ID.
 
 ### License

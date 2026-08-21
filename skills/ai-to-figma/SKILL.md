@@ -51,6 +51,7 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not generate, invent, or approximately redraw an existing brand or product logo.
 - Do not regenerate an identity-critical product, person, package, or mascot and present it as the original.
 - Do not use an unvalidated transparent asset.
+- Do not generate a keyed background or run local background removal for a GPT Image 2 asset; request native transparency and validate the final alpha output.
 - Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
 - Do not create `index.html` before the Visual Asset Plan passes or continue while any visual is planned, resolving, or blocked.
 - Do not create `index.html` before the Typography Plan passes, use a remote or downloaded font, or leave a requested display font unresolved.
@@ -81,7 +82,9 @@ node "$AI_TO_FIGMA_SKILL_DIR/scripts/inline-mingcute-icon.mjs" --file .ai-to-fig
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-html.mjs" --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/serve-preview.mjs" --dir .ai-to-figma/landing-page --port 4173 --inject-file /task-temp/capture-snippet.html --capture-id <capture-id> --capture-endpoint <capture-endpoint> --capture-delay 1000
-python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input source.png --out subject-transparent.png --key black --mode light-on-black
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews
+# Legacy compatibility for a user-provided or first-party flat-background asset only:
+python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input legacy-source.png --out subject-transparent.png --key black --mode light-on-black
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews --source-key black
 ```
 
