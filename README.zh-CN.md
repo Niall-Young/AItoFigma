@@ -15,13 +15,13 @@
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
 - 风格借鉴和 AI 自主规划（包括只有一句话的需求）必须先生成整屏视觉稿；用户可持续改图或上传修改版，明确确认后才进入 HTML。
 - 开工前解析 Figma 交付目标；信息完整时静默继续，缺失时才插入 Codex 原生聊天内组件。新文件进入所选团队或组织的 Drafts。
-- 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
+- 先用完整资产表盘点并展示全部非文本视觉的构图重要性、身份要求、视觉复杂度和处理方式；资产门通过后才创建单入口 `index.html`。
 - 批准的整屏视觉稿只用于确认构图、色彩、层级、材质和氛围，不能作为整图嵌入 HTML 或 Figma；最终内容必须重建为真实文字、组件、布局和独立资产。
 - 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
 - 普通界面默认使用本机 `PingFang SC` 的 Light、Regular、Medium 与 Semibold；艺术字体按参考识别，缺失时记录并使用最接近的本地替代，不下载或远程加载字体。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
-- 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
+- 首屏视觉主角按构图作用与 `structural`、`flat`、`rich` 视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，3D、体积光、半透明、材质纹理或插画细节等 `rich` 视觉必须使用原件、项目/第一方资源或生图资产，验证器会拒绝 SVG/CSS 替代。
 - GPT Image 2 生成资产直接请求原生透明背景和 PNG/WebP alpha，不再生成键色底后本地抠图；最终文件仍须通过透明边角、主体边界和实际页面合成校验。
 - 本地预览通过后才创建一次性 Figma capture ID；捕获 URL 固定选择唯一的 `[data-figma-capture-root]`，不会把浏览器 viewport 或预览背景转成外层 Figma 框。写入后必须回读顶层节点的元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
@@ -78,7 +78,7 @@ npm install --omit=dev --prefix skills/ai-to-figma
 
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
-运行采用严格三阶段。脚手架必须接收 `reconstruction`、`adaptation` 或 `independent-planning` 模式且不会创建 HTML；后两种模式先生成并明确批准视觉稿，再补全字体与资产表、准备本地资源，最后初始化 HTML：
+运行采用严格三阶段。脚手架必须接收 `reconstruction`、`adaptation` 或 `independent-planning` 模式且不会创建 HTML；后两种模式先生成并明确批准视觉稿，再补全字体与资产表、准备本地资源，最后初始化 HTML。复刻模式只跳过整屏视觉稿审批，不会跳过独立最终资产生图：
 
 ```bash
 node skills/ai-to-figma/scripts/scaffold.mjs --device web --mode adaptation --slug landing-page
@@ -90,6 +90,8 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 ```
 
 `record-preview-approval.mjs` 只接受任务目录 `previews/` 下的 PNG、JPEG 或 WebP，并把相对路径、模式、画板、批准时间和 SHA-256 写入 `preview-approval.json`。文件被替换、删除或移出目录后，设计门会失效。字体或资产处于 `planned`、`resolving` 或 `blocked` 状态也不能通过；本地字体不可用、艺术字体尚未替代、找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
+
+Visual Asset Plan 需要在 `身份关键` 与 `处理方式` 之间填写 `视觉复杂度`，取值为 `structural`、`flat` 或 `rich`。旧版十列表格必须补充该列后才能通过 `validate-design.mjs`；选择 `image-generation` 后必须实际调用运行环境的生图能力并落盘验收，能力不可用时保持 `blocked`，不能回退成 SVG/CSS。
 
 Figma 捕获时，将工具返回的脚本保存到任务临时文件，并让预览服务生成唯一可用的元素级捕获 URL：
 

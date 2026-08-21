@@ -24,13 +24,13 @@ Turn a product brief, reference image, or Figma reference frame into an approved
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
 - 风格借鉴和 AI 自主规划（包括只有一句话的需求）必须先生成整屏视觉稿；用户可持续改图或上传修改版，明确确认后才进入 HTML。
 - 开工前解析 Figma 交付目标；信息完整时静默继续，缺失时才插入 Codex 原生聊天内组件。新文件进入所选团队或组织的 Drafts。
-- 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
+- 先用完整资产表盘点并展示全部非文本视觉的构图重要性、身份要求、视觉复杂度和处理方式；资产门通过后才创建单入口 `index.html`。
 - 批准的整屏视觉稿只用于确认构图、色彩、层级、材质和氛围，不能作为整图嵌入 HTML 或 Figma；最终内容必须重建为真实文字、组件、布局和独立资产。
 - 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
 - 普通界面默认使用本机 `PingFang SC` 的 Light、Regular、Medium 与 Semibold；艺术字体按参考识别，缺失时记录并使用最接近的本地替代，不下载或远程加载字体。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
 - 品牌 Logo 只接受用户原件或第一方资源，禁止生图、截图裁切和近似仿制。
-- 首屏视觉主角按构图作用与视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，富光影主视觉应作为独立图片资产处理。
+- 首屏视觉主角按构图作用与 `structural`、`flat`、`rich` 视觉复杂度判定；抽象或几何外形不等于 CSS 装饰，3D、体积光、半透明、材质纹理或插画细节等 `rich` 视觉必须使用原件、项目/第一方资源或生图资产，验证器会拒绝 SVG/CSS 替代。
 - GPT Image 2 生成资产直接请求原生透明背景和 PNG/WebP alpha，不再生成键色底后本地抠图；最终文件仍须通过透明边角、主体边界和实际页面合成校验。
 - 本地预览通过后才创建一次性 Figma capture ID；捕获 URL 固定选择唯一的 `[data-figma-capture-root]`，不会把浏览器 viewport 或预览背景转成外层 Figma 框。写入后必须回读顶层节点的元数据和截图。
 - 首版仅支持 Figma Design，不支持 FigJam、Slides 或 Make。
@@ -87,7 +87,7 @@ npm install --omit=dev --prefix skills/ai-to-figma
 
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
-运行采用严格三阶段。脚手架必须接收 `reconstruction`、`adaptation` 或 `independent-planning` 模式且不会创建 HTML；后两种模式先生成并明确批准视觉稿，再补全字体与资产表、准备本地资源，最后初始化 HTML：
+运行采用严格三阶段。脚手架必须接收 `reconstruction`、`adaptation` 或 `independent-planning` 模式且不会创建 HTML；后两种模式先生成并明确批准视觉稿，再补全字体与资产表、准备本地资源，最后初始化 HTML。复刻模式只跳过整屏视觉稿审批，不会跳过独立最终资产生图：
 
 ```bash
 node skills/ai-to-figma/scripts/scaffold.mjs --device web --mode adaptation --slug landing-page
@@ -99,6 +99,8 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 ```
 
 `record-preview-approval.mjs` 只接受任务目录 `previews/` 下的 PNG、JPEG 或 WebP，并把相对路径、模式、画板、批准时间和 SHA-256 写入 `preview-approval.json`。文件被替换、删除或移出目录后，设计门会失效。字体或资产处于 `planned`、`resolving` 或 `blocked` 状态也不能通过；本地字体不可用、艺术字体尚未替代、找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
+
+Visual Asset Plan 需要在 `身份关键` 与 `处理方式` 之间填写 `视觉复杂度`，取值为 `structural`、`flat` 或 `rich`。旧版十列表格必须补充该列后才能通过 `validate-design.mjs`；选择 `image-generation` 后必须实际调用运行环境的生图能力并落盘验收，能力不可用时保持 `blocked`，不能回退成 SVG/CSS。
 
 Figma 捕获时，将工具返回的脚本保存到任务临时文件，并让预览服务生成唯一可用的元素级捕获 URL：
 
@@ -165,13 +167,13 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - Automatically routes high-fidelity reconstruction, visual-language adaptation, and independent planning.
 - Requires a full-screen preview for adaptation and independent planning, including one-sentence briefs; users may keep editing or upload a revision, and HTML starts only after explicit approval.
 - Resolves the Figma delivery target before work begins; complete prompts continue silently, while missing targets insert a native Codex inline component. New files go to the selected plan's Drafts.
-- Inventories and presents the handling decision for every non-text visual, then creates the single-entry `index.html` only after the asset gate passes.
+- Inventories every non-text visual in a complete table that exposes compositional importance, identity requirements, visual complexity, and handling method, then creates the single-entry `index.html` only after the asset gate passes.
 - Treats the approved preview only as evidence for composition, palette, hierarchy, material, and atmosphere. It cannot be embedded as a flattened HTML or Figma image; final output is rebuilt from real text, components, layout, and separate assets.
 - Cross-checks the asset plan and HTML through `data-visual-id`, preventing omitted assets and temporary CSS substitutes for hero art.
 - Uses local `PingFang SC` Light, Regular, Medium, and Semibold for ordinary UI text. Reference-driven display fonts use an installed exact match or a documented closest local substitute; fonts are never downloaded or loaded remotely.
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
 - Brand logos must come from user originals or first-party sources; generation, screenshot cropping, and approximate imitation are prohibited.
-- Hero visuals are classified by compositional role and visual complexity; an abstract or geometric silhouette is not automatically CSS decoration, and richly lit focal art is handled as a separate image asset.
+- Hero visuals are classified as `structural`, `flat`, or `rich` alongside their compositional role. An abstract or geometric silhouette is not automatically CSS decoration; 3D form, volumetric light, translucency, material texture, or illustrative detail makes a visual `rich`, and the validator rejects SVG/CSS substitutes in favor of originals, project/first-party media, or generated assets.
 - GPT Image 2 assets request native transparent backgrounds and PNG/WebP alpha directly instead of generating a keyed background for local removal. The final file still must pass transparent-corner, subject-edge, and real-page composite checks.
 - Creates a single-use Figma capture ID only after local preview passes. The capture URL is fixed to the one `[data-figma-capture-root]`, so the browser viewport and preview background cannot become an outer Figma frame. After writing, it reads back metadata and a screenshot for the generated top-level node.
 - The first release supports Figma Design only, not FigJam, Slides, or Make.
@@ -228,7 +230,7 @@ When the prompt already contains a valid destination Design URL, or uniquely ide
 
 Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
 
-Runtime uses a strict three-stage flow. Scaffolding requires `reconstruction`, `adaptation`, or `independent-planning` and does not create HTML. The latter two modes first generate and explicitly approve a preview, then resolve typography and final assets, and only then initialize HTML:
+Runtime uses a strict three-stage flow. Scaffolding requires `reconstruction`, `adaptation`, or `independent-planning` and does not create HTML. The latter two modes first generate and explicitly approve a preview, then resolve typography and final assets, and only then initialize HTML. Reconstruction skips only full-screen preview approval; it still generates separate final assets when required:
 
 ```bash
 node skills/ai-to-figma/scripts/scaffold.mjs --device web --mode adaptation --slug landing-page
@@ -240,6 +242,8 @@ node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-pa
 ```
 
 `record-preview-approval.mjs` accepts only PNG, JPEG, or WebP files under the task's `previews/` directory and writes the relative path, mode, canvas, approval time, and SHA-256 to `preview-approval.json`. Replacing, deleting, or moving the selected file invalidates the design gate. Typography or asset rows in `planned`, `resolving`, or `blocked` also cannot pass. An unavailable local font, unresolved display substitution, missing identity-critical original, or failed asset process stops the workflow before HTML is generated.
+
+The Visual Asset Plan now requires a `视觉复杂度` column between `身份关键` and `处理方式`, with `structural`, `flat`, or `rich` as the only values. Legacy ten-column plans must add this column before `validate-design.mjs` can pass. Once a row selects `image-generation`, the runtime image-generation capability must produce and persist the inspected asset; an unavailable capability leaves the row `blocked` and never falls back to SVG or CSS.
 
 For Figma capture, save the returned script in the task workspace and let the preview server generate the only valid element-scoped capture URL:
 

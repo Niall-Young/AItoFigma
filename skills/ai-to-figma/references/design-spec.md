@@ -41,14 +41,16 @@ Create one row per distinct non-text visual. Repeated uses of the same asset may
 - Inventory result: populated | none
 - MingCute package version: <exact version>
 
-| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hero-planet | 首屏中央星球 | 主视觉 | yes | no | image-generation | GPT Image 2 原生透明生成并验证 alpha | yes | assets/final/hero-planet.png | ready |
-| menu-icon | 左上菜单 | 导航入口 | no | no | mingcute-svg | 使用 MingCute Core | n/a | name=menu; style=regular; version=3.0.2 | ready |
-| ambient-glow | 首屏背景光晕 | 氛围装饰 | no | no | html-css | CSS radial-gradient | n/a | selector=.ambient-glow | ready |
+| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 视觉复杂度 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hero-planet | 首屏中央星球 | 主视觉 | yes | no | rich | image-generation | GPT Image 2 原生透明生成并验证 alpha | yes | assets/final/hero-planet.png | ready |
+| menu-icon | 左上菜单 | 导航入口 | no | no | structural | mingcute-svg | 使用 MingCute Core | n/a | name=menu; style=regular; version=3.0.2 | ready |
+| ambient-glow | 首屏背景光晕 | 氛围装饰 | no | no | structural | html-css | CSS radial-gradient | n/a | selector=.ambient-glow | ready |
 ```
 
-Use only these methods: `user-original`, `project-asset`, `first-party`, `image-generation`, `mingcute-svg`, `inline-svg`, `html-css`, and `device-native`. Use only `planned`, `resolving`, `ready`, or `blocked` for status. Display the completed decision table to the user, then continue automatically unless an item becomes blocked.
+Classify visual complexity as `structural` for UI structure, generic icons, system chrome, and simple supporting decoration; `flat` for logos, flat illustration, and standalone vector art whose important appearance can be reproduced without loss; or `rich` for 3D form, layered or volumetric lighting, translucency, material texture, or illustrative detail. A `rich` row must use `user-original`, `project-asset`, `first-party`, or `image-generation`.
+
+Use only these methods: `user-original`, `project-asset`, `first-party`, `image-generation`, `mingcute-svg`, `inline-svg`, `html-css`, and `device-native`. Use only `planned`, `resolving`, `ready`, or `blocked` for status. Display this complete table with every decision column; never replace it with an abbreviated summary that hides composition, identity, or complexity. Then continue automatically unless an item becomes blocked. The former 10-column table is not accepted; migrate every existing row by adding `视觉复杂度` before validation.
 
 Before HTML initialization, resolve every row to `ready`. Store image outputs under `assets/final/`; put the exact `name=<name>; style=<regular|filled>; version=<x.y.z>` string in the final-reference column for MingCute; put `selector=<selector>` or an equally specific element reference there for code-native methods. Use the source/action column for acquisition or implementation instructions. An explicit empty inventory is allowed only for a web screen with no non-text visuals. Mobile must inventory its system visuals.
 

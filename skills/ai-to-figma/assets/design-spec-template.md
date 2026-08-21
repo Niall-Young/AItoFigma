@@ -64,9 +64,9 @@
 - Inventory result: <populated-or-none>
 - MingCute package version: {{MINGCUTE_VERSION}}
 
-| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| <asset-id> | <visual-and-location> | <role> | <yes-or-no> | <yes-or-no> | <method> | <source-or-action> | <yes-no-or-n-a> | <final-reference> | <status> |
+| ID | 视觉元素/位置 | 作用 | 构图关键 | 身份关键 | 视觉复杂度 | 处理方式 | 来源/动作 | 透明要求 | 最终引用 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| <asset-id> | <visual-and-location> | <role> | <yes-or-no> | <yes-or-no> | <structural-flat-or-rich> | <method> | <source-or-action> | <yes-no-or-n-a> | <final-reference> | <status> |
 
 ## Asset Evidence
 

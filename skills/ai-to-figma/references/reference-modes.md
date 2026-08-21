@@ -20,7 +20,7 @@ Generate a full-screen visual-direction preview even when the brief is only one 
 
 ## Reconstruction versus adaptation
 
-For reconstruction, preserve visible copy, ordering, density, proportions, major breakpoints, imagery roles, and component treatment. Report unreadable or hidden details as inferred.
+For reconstruction, preserve visible copy, ordering, density, proportions, major breakpoints, imagery roles, and component treatment. Report unreadable or hidden details as inferred. Skipping the full-screen direction-preview gate does not skip generation of separate non-identity final assets required to preserve rich imagery roles.
 
 For adaptation, extract only reusable visual-language decisions: palette roles, type character, spacing rhythm, radius family, surface treatment, icon character, image treatment, and motion/state cues. Do not copy the source information architecture unless the brief calls for it.
 

@@ -30,7 +30,7 @@ For adaptation, extract a Style Profile from the exact reference: color roles, t
 
 Generate one full-screen preview per target artboard at the intended canvas ratio. Treat it as a composition proposal for hierarchy, color, surfaces, imagery, and atmosphere, not as authoritative copy or a final asset. Let the user request image edits or provide a modified version without an iteration limit. Stop until the user explicitly selects a version.
 
-Do not generate or distort identity-critical marks, products, people, packages, mascots, or characters in the preview. Use a neutral placeholder or an authorized original without alteration. After explicit approval, place the selected version under `previews/` and run `scripts/record-preview-approval.mjs`. The approval record freezes its relative path, canvas, mode, timestamp, and SHA-256. Reconstruction records `not-required` and skips this stage.
+Do not generate or distort identity-critical marks, products, people, packages, mascots, or characters in the preview. Use a neutral placeholder or an authorized original without alteration. After explicit approval, place the selected version under `previews/` and run `scripts/record-preview-approval.mjs`. The approval record freezes its relative path, canvas, mode, timestamp, and SHA-256. Reconstruction records `not-required` and skips only this full-screen preview stage; it still generates any separate final asset classified as `image-generation` in step 5.
 
 Hard gate: adaptation and independent planning cannot proceed to HTML without a valid `preview-approval.json`. The approved full-screen preview must never become a final HTML image or Figma layer.
 
@@ -38,9 +38,9 @@ Hard gate: adaptation and independent planning cannot proceed to HTML without a 
 
 Resolve the Typography Plan before asset and HTML implementation. Use `PingFang SC` for ordinary interface text when it is installed. If it is unavailable, select the first installed Simplified Chinese UI fallback allowed by `references/typography.md`. For reference-driven display lettering, use the requested family only when it is installed and covers the visible text; otherwise choose and document the closest local substitute. Use `scripts/list-local-fonts.mjs` to inspect installed families. Do not download fonts.
 
-Inventory every distinct non-text visual in the Visual Asset Plan before HTML implementation, including hero art, logos, photos, illustrations, avatars, thumbnails, generic icons, device-native visuals, and composition-significant CSS or inline SVG. Show the completed decision table to the user, then continue automatically unless an item is blocked.
+Inventory every distinct non-text visual in the Visual Asset Plan before HTML implementation, including hero art, logos, photos, illustrations, avatars, thumbnails, generic icons, device-native visuals, and composition-significant CSS or inline SVG. Classify each row as `structural`, `flat`, or `rich`; the validator rejects code-native methods for `rich` art. Show the complete decision table with composition, identity, complexity, method, and status columns, then continue automatically unless an item is blocked.
 
-Resolve first-party logos and identity-critical product media before deciding whether image generation is needed. Generate, localize, process, and inspect every file asset; record evidence keyed by asset ID. Follow `asset-policy.md` and `transparent-assets.md`.
+Resolve first-party logos and identity-critical product media before deciding whether image generation is needed. For every `image-generation` row, invoke the runtime image-generation capability; if it is unavailable, mark the row `blocked` instead of substituting SVG or CSS. Generate, localize, process, and inspect every file asset; record evidence keyed by asset ID. Follow `asset-policy.md` and `transparent-assets.md`.
 
 Reconcile the Typography Plan and Visual Asset Plan against the approved direction. Do not list the approved full-screen preview as an asset; inventory only the separate visuals required to rebuild it.
 

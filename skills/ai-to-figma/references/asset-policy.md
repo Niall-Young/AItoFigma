@@ -17,6 +17,14 @@ Use only these implementation methods: `user-original`, `project-asset`, `first-
 
 Classify identity fidelity and composition importance independently. “Not a brand asset” does not mean “code-native decoration.” An abstract subject can still be the screen's hero illustration.
 
+Classify visual complexity independently as well:
+
+- `structural`: UI structure, generic icons, system chrome, and simple supporting decoration;
+- `flat`: logos, flat illustration, or standalone vector art whose important appearance can be reproduced without visual loss;
+- `rich`: 3D form, layered or volumetric lighting, translucency, material texture, or illustrative detail.
+
+The validator rejects code-native methods for `rich` rows. Use a file-backed original or `image-generation`; do not relabel rich art as `flat` merely to pass the gate.
+
 ## Choose the implementation medium
 
 Choose by visual role and fidelity, not by whether CSS could approximate the silhouette.
@@ -28,7 +36,7 @@ Choose by visual role and fidelity, not by whether CSS could approximate the sil
 
 Examples: a central glowing planet with a translucent body, orbital trail, bloom, and focal sparkle is hero illustration; a small gradient orb used as a badge background is code-native decoration.
 
-Display the decision table to the user before resolving assets. Continue without waiting for confirmation unless a source, identity, processing, or validation blocker arises.
+Display the complete decision table to the user before resolving assets, including composition-critical, identity-critical, and visual-complexity columns. Do not replace it with an abbreviated type/method/status summary. Continue without waiting for confirmation unless a source, identity, processing, or validation blocker arises.
 
 ## Logos and brand marks
 
@@ -66,6 +74,8 @@ The presence of gradients or simple geometry alone is insufficient for this clas
 Generate only when the source is missing, identity fidelity is not required, and the subject materially contributes to the composition or meaning. Suitable subjects include people, avatars, generic mascots, product-style renders, photos, rich illustrations, and scene thumbnails.
 
 Abstract hero subjects qualify. In reconstruction mode, generate them to match the reference's visual role and treatment rather than copying the whole screenshot or embedding surrounding UI.
+
+Reconstruction skips only full-screen direction-preview generation and approval. It never skips generation of separate final assets. When a row selects `image-generation`, invoke the runtime's image-generation capability and keep the row `resolving` until the selected file is persisted and inspected. If image generation is unavailable, mark the row `blocked`; never substitute SVG, CSS, or a generic icon to force completion.
 
 Generate each distinct asset separately. Do not put UI copy, buttons, logos, trademarks, or required page backgrounds inside the bitmap. Persist the selected final into the task workspace and record the exact prompt.
 

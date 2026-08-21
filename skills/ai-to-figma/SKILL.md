@@ -11,8 +11,8 @@ Turn a design brief or visual reference into an approved visual direction, rebui
 
 1. Resolve the brief, reference role, delivery target, fidelity mode, and device before creating the task workspace. Open the delivery-target chooser only for missing target fields. In Codex, insert it with the native `::codex-inline-vis` directive; do not substitute a `visualize` content reference or modal form.
 2. Scaffold `design.md` with the resolved mode and without creating `index.html`. For adaptation and independent planning, establish the visual direction, generate a full-screen preview, iterate without a fixed limit, and stop until the user explicitly approves one version.
-3. After explicit approval, persist the selected file under `previews/` and run `scripts/record-preview-approval.mjs`. Reconstruction skips this preview gate.
-4. Resolve the local-font Typography Plan, inventory every non-text final visual in the Visual Asset Plan, and show both decision tables to the user. The approved full-screen preview is a reference, not a final asset.
+3. After explicit approval, persist the selected file under `previews/` and run `scripts/record-preview-approval.mjs`. Reconstruction skips only this full-screen preview gate, not generation of separate final assets.
+4. Resolve the local-font Typography Plan, inventory every non-text final visual in the Visual Asset Plan, classify its complexity as `structural`, `flat`, or `rich`, and show both complete decision tables to the user. Never abbreviate away composition, identity, complexity, method, or status. The approved full-screen preview is a reference, not a final asset.
 5. Resolve every typography and visual-asset row to `ready`, validate all required gates, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
 6. Rebuild the approved direction with static HTML, inline CSS, separate final assets, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; never embed the full-screen preview or introduce React or a remote runtime.
 7. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
@@ -53,6 +53,8 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not use an unvalidated transparent asset.
 - Do not generate a keyed background or run local background removal for a GPT Image 2 asset; request native transparency and validate the final alpha output.
 - Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
+- Do not implement a `rich` visual with HTML/CSS, inline SVG, MingCute, or device-native structure. Use a file-backed original or image generation.
+- Do not substitute SVG or CSS when an `image-generation` row cannot be resolved. Invoke the runtime image-generation capability or mark the row `blocked`.
 - Do not create `index.html` before the Visual Asset Plan passes or continue while any visual is planned, resolving, or blocked.
 - Do not create `index.html` before the Typography Plan passes, use a remote or downloaded font, or leave a requested display font unresolved.
 - Do not create `index.html` for adaptation or independent planning before an explicitly approved preview is recorded and its hash validates.

@@ -10,12 +10,15 @@ export const VISUAL_PLAN_HEADERS = [
   "作用",
   "构图关键",
   "身份关键",
+  "视觉复杂度",
   "处理方式",
   "来源/动作",
   "透明要求",
   "最终引用",
   "状态",
 ];
+
+const LEGACY_VISUAL_PLAN_HEADERS = VISUAL_PLAN_HEADERS.filter((header) => header !== "视觉复杂度");
 
 export const VISUAL_METHODS = new Set([
   "user-original",
@@ -29,6 +32,7 @@ export const VISUAL_METHODS = new Set([
 ]);
 
 export const VISUAL_STATUSES = new Set(["planned", "resolving", "ready", "blocked"]);
+export const VISUAL_COMPLEXITIES = new Set(["structural", "flat", "rich"]);
 const FILE_METHODS = new Set(["user-original", "project-asset", "first-party", "image-generation"]);
 const IDENTITY_METHODS = new Set(["user-original", "project-asset", "first-party"]);
 
@@ -78,6 +82,12 @@ export function parseVisualPlan(markdown) {
   }
 
   const headers = tableCells(lines[headerIndex]);
+  const legacySchema = headers.length === LEGACY_VISUAL_PLAN_HEADERS.length
+    && headers.every((header, index) => header === LEGACY_VISUAL_PLAN_HEADERS[index]);
+  if (legacySchema) {
+    errors.push("Visual Asset Plan uses the legacy 10-column schema; add 视觉复杂度 before 处理方式 and classify every row as structural, flat, or rich");
+    return { inventoryResult, mingcuteVersion, assets: [], legacySchema, errors };
+  }
   if (headers.length !== VISUAL_PLAN_HEADERS.length
     || headers.some((header, index) => header !== VISUAL_PLAN_HEADERS[index])) {
     errors.push(`Visual asset plan headers must be: ${VISUAL_PLAN_HEADERS.join(" | ")}`);
@@ -103,16 +113,17 @@ export function parseVisualPlan(markdown) {
       role: cells[2],
       compositionCritical: cells[3],
       identityCritical: cells[4],
-      method: cells[5],
-      sourceAction: cells[6],
-      transparency: cells[7],
-      finalReference: cells[8],
-      status: cells[9],
+      complexity: cells[5],
+      method: cells[6],
+      sourceAction: cells[7],
+      transparency: cells[8],
+      finalReference: cells[9],
+      status: cells[10],
       line: index + 1,
     });
   }
 
-  return { inventoryResult, mingcuteVersion, assets, errors };
+  return { inventoryResult, mingcuteVersion, assets, legacySchema: false, errors };
 }
 
 export async function validateDesign(file) {
@@ -129,7 +140,7 @@ export async function validateDesign(file) {
     if (parsed.assets.length) errors.push("Inventory result none requires an empty visual asset table");
     if (device === "mobile") errors.push("Mobile designs must inventory device-native system visuals");
   }
-  if (parsed.inventoryResult === "populated" && !parsed.assets.length) {
+  if (parsed.inventoryResult === "populated" && !parsed.assets.length && !parsed.legacySchema) {
     errors.push("Inventory result populated requires at least one visual asset row");
   }
 
@@ -145,6 +156,7 @@ export async function validateDesign(file) {
     }
     if (!new Set(["yes", "no"]).has(asset.compositionCritical)) errors.push(`${prefix} composition critical must be yes or no`);
     if (!new Set(["yes", "no"]).has(asset.identityCritical)) errors.push(`${prefix} identity critical must be yes or no`);
+    if (!VISUAL_COMPLEXITIES.has(asset.complexity)) errors.push(`${prefix} visual complexity must be structural, flat, or rich`);
     if (!VISUAL_METHODS.has(asset.method)) errors.push(`${prefix} has unsupported method: ${asset.method}`);
     if (!new Set(["yes", "no", "n/a"]).has(asset.transparency)) errors.push(`${prefix} transparency must be yes, no, or n/a`);
     if (!VISUAL_STATUSES.has(asset.status)) errors.push(`${prefix} has unsupported status: ${asset.status}`);
@@ -152,6 +164,10 @@ export async function validateDesign(file) {
 
     if (asset.identityCritical === "yes" && !IDENTITY_METHODS.has(asset.method)) {
       errors.push(`${prefix} is identity-critical and must use a user, project, or first-party original`);
+    }
+
+    if (asset.complexity === "rich" && VISUAL_METHODS.has(asset.method) && !FILE_METHODS.has(asset.method)) {
+      errors.push(`${prefix} is rich visual art and must use user-original, project-asset, first-party, or image-generation instead of ${asset.method}`);
     }
 
     if (FILE_METHODS.has(asset.method) && !isPlaceholder(asset.finalReference)) {
