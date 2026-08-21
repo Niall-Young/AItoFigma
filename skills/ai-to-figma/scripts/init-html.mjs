@@ -77,9 +77,10 @@ async function main() {
   }
 
   const report = JSON.parse(await readFile(reportPath, "utf8"));
-  if (report.schemaVersion !== 2) throw new Error("validation-report.json must use schemaVersion 2");
+  if (report.schemaVersion !== 3) throw new Error("validation-report.json must use schemaVersion 3");
   if (!new Set(["web", "mobile"]).has(report.device)) throw new Error("validation-report.json has an invalid device");
   if (validation.device && validation.device !== report.device) throw new Error("design.md device does not match validation-report.json");
+  if (validation.visualDirection.mode !== report.mode) throw new Error("design.md mode does not match validation-report.json");
 
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const template = await readFile(path.resolve(scriptDir, "..", "assets", "capture-shell.html"), "utf8");
@@ -106,6 +107,7 @@ async function main() {
     typographyResolution: "passed",
     visualInventory: "passed",
     assetResolution: "passed",
+    visualDirection: validation.visualDirection.status,
     htmlInitialized: "created",
   };
   await writeFile(reportPath, `${JSON.stringify(updatedReport, null, 2)}\n`);

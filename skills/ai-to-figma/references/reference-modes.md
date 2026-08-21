@@ -16,11 +16,15 @@ Do not treat a file-only URL as a specific frame. Do not treat a reference node 
 
 Derive the page goal, audience, primary action, information architecture, major sections, component inventory, content hierarchy, and visual direction. Make reasonable low-risk content assumptions and record them in `design.md`; ask only when missing product intent changes the structure materially.
 
+Generate a full-screen visual-direction preview even when the brief is only one sentence. Iterate through image edits or a user-supplied revision until the user explicitly approves one version, then record that version before final asset resolution or HTML initialization.
+
 ## Reconstruction versus adaptation
 
 For reconstruction, preserve visible copy, ordering, density, proportions, major breakpoints, imagery roles, and component treatment. Report unreadable or hidden details as inferred.
 
 For adaptation, extract only reusable visual-language decisions: palette roles, type character, spacing rhythm, radius family, surface treatment, icon character, image treatment, and motion/state cues. Do not copy the source information architecture unless the brief calls for it.
+
+Convert those decisions into a Style Profile, then generate and explicitly approve a full-screen preview before HTML. The approved preview is evidence for the new composition, not an asset to crop, vectorize, or embed.
 
 ## Multiple references
 

@@ -2,6 +2,8 @@
 
 ## Local structural checks
 
+- The declared design mode is valid. Adaptation and independent planning have a readable `preview-approval.json`; its mode and canvas match `design.md`, its file stays under `previews/`, and its SHA-256 still matches. Reconstruction records `not-required`.
+- Final HTML does not reference the approved preview or any file under `previews/`.
 - One capture root exists.
 - Web is 1440 px wide and at least 900 px high unless explicitly overridden.
 - Mobile is 375 px wide and at least 812 px high.
@@ -36,7 +38,9 @@ Use metadata to confirm the generated top-level node/page and hierarchy. The top
 - capture completion without a locatable output;
 - capture completion with a viewport-sized outer frame or auxiliary blank container;
 - local-to-Figma visual mismatch;
-- invalid alpha or identity drift.
+- invalid alpha or identity drift;
+- missing, unreadable, mismatched, or modified visual-preview approval;
+- final HTML flattened from or directly referencing the approved full-screen preview.
 
 ## Recovery
 

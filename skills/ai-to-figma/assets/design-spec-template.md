@@ -7,12 +7,22 @@
 - Success state:
 
 ## Mode and inputs
-- Mode: reconstruction | adaptation | independent planning
+- Mode: {{MODE}}
 - Brief:
 - Primary reference:
 - Secondary references:
 - Figma target:
 - Assumptions:
+
+## Visual Direction
+- Direction source: {{DIRECTION_SOURCE}}
+- Style/direction profile:
+- Preview requirement: {{PREVIEW_REQUIREMENT}}
+- Preview prompt:
+- Iteration notes:
+- Approved preview: {{PREVIEW_INITIAL}}
+- Approval record: {{PREVIEW_INITIAL}}
+- Implementation rule: rebuild as HTML; never embed the approved full-screen preview
 
 ## Canvas
 - Device: {{DEVICE}}

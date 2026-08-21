@@ -1,21 +1,23 @@
 ---
 name: ai-to-figma
-description: Plan web or iOS mobile interfaces from screenshots, Figma frame references, or a product brief; build capture-safe static HTML; prepare official and transparent visual assets; and push the rendered result into a Figma Design file with Figma MCP code-to-canvas. Use when a user asks to design, recreate, reference, or independently plan a screen and deliver it directly to Figma.
+description: Plan web or iOS mobile interfaces from screenshots, Figma frame references, or a product brief; generate and explicitly approve full-screen visual previews for adaptation and independent design; rebuild approved directions as capture-safe static HTML with official assets; and push editable layers into Figma Design with Figma MCP code-to-canvas. Use when a user asks to design, recreate, reference, or independently plan a screen and deliver it directly to Figma.
 ---
 
 # AI to Figma
 
-Turn a design brief or visual reference into validated static HTML, then capture that HTML into an editable Figma Design file.
+Turn a design brief or visual reference into an approved visual direction, rebuild it as validated static HTML, then capture that HTML into an editable Figma Design file.
 
 ## Core contract
 
 1. Resolve the brief, reference role, delivery target, fidelity mode, and device before creating the task workspace. Open the delivery-target chooser only for missing target fields. In Codex, insert it with the native `::codex-inline-vis` directive; do not substitute a `visualize` content reference or modal form.
-2. Scaffold `design.md` without creating `index.html`; resolve the local-font Typography Plan, inventory every non-text visual in the Visual Asset Plan, and show both decision tables to the user.
-3. Resolve every typography and visual-asset row to `ready`, validate both plans, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
-4. Use static HTML, inline CSS, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; do not introduce React or a remote runtime.
-5. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
-6. Use Figma MCP `generate_figma_design` as the delivery path and open only the root-scoped `captureUrl` emitted by `scripts/serve-preview.mjs`. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
-7. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
+2. Scaffold `design.md` with the resolved mode and without creating `index.html`. For adaptation and independent planning, establish the visual direction, generate a full-screen preview, iterate without a fixed limit, and stop until the user explicitly approves one version.
+3. After explicit approval, persist the selected file under `previews/` and run `scripts/record-preview-approval.mjs`. Reconstruction skips this preview gate.
+4. Resolve the local-font Typography Plan, inventory every non-text final visual in the Visual Asset Plan, and show both decision tables to the user. The approved full-screen preview is a reference, not a final asset.
+5. Resolve every typography and visual-asset row to `ready`, validate all required gates, then create `index.html` with `scripts/init-html.mjs`. Stop on any blocked item.
+6. Rebuild the approved direction with static HTML, inline CSS, separate final assets, and only small amounts of native JavaScript. Mark each planned visual with its `data-visual-id`; never embed the full-screen preview or introduce React or a remote runtime.
+7. Validate the rendered page and its visual-plan mappings locally before requesting a Figma capture.
+8. Use Figma MCP `generate_figma_design` as the delivery path and open only the root-scoped `captureUrl` emitted by `scripts/serve-preview.mjs`. Do not silently fall back to `use_figma`, clipboard HTML, SVG import, or a flat screenshot.
+9. Treat every capture ID as single-use. Permit one diagnosed retry with a new capture ID, then stop and report the failure.
 
 ## Input roles
 
@@ -52,6 +54,9 @@ Interpret “recreate”, “restore”, “1:1”, or equivalent language as re
 - Do not reduce a compositionally dominant hero illustration to generic CSS merely because its silhouette is abstract or geometrically reproducible.
 - Do not create `index.html` before the Visual Asset Plan passes or continue while any visual is planned, resolving, or blocked.
 - Do not create `index.html` before the Typography Plan passes, use a remote or downloaded font, or leave a requested display font unresolved.
+- Do not create `index.html` for adaptation or independent planning before an explicitly approved preview is recorded and its hash validates.
+- Do not use the approved full-screen preview in HTML, the Visual Asset Plan, or Figma output; rebuild it as editable structure and separate assets.
+- Do not generate or distort an identity-critical logo, person, product, package, mascot, or character in a direction preview. Leave a neutral placeholder or use an authorized original without alteration.
 - Do not bake required shadows, backgrounds, UI text, or controls into generated subject images.
 - Do not mix MingCute with another generic icon family, use an icon font, retain an icon placeholder, or load icons at page runtime.
 - Do not send unreviewed HTML to Figma.
@@ -67,7 +72,8 @@ Resolve the directory containing this `SKILL.md` as `AI_TO_FIGMA_SKILL_DIR`. Use
 AI_TO_FIGMA_SKILL_DIR="/absolute/path/to/ai-to-figma"
 npm install --omit=dev --prefix "$AI_TO_FIGMA_SKILL_DIR"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/render-target-chooser.mjs" --input /thread-visuals/target-state.json --output /thread-visuals/figma-target-chooser.html
-node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --slug landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/scaffold.mjs" --device web --mode adaptation --slug landing-page
+node "$AI_TO_FIGMA_SKILL_DIR/scripts/record-preview-approval.mjs" --dir .ai-to-figma/landing-page --file previews/approved-v3.png
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/list-local-fonts.mjs" --query "PingFang"
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-design.mjs" --file .ai-to-figma/landing-page/design.md
 node "$AI_TO_FIGMA_SKILL_DIR/scripts/init-html.mjs" --dir .ai-to-figma/landing-page
@@ -79,4 +85,4 @@ python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/remove-solid-background.py" --input sour
 python3 "$AI_TO_FIGMA_SKILL_DIR/scripts/validate-alpha.py" --input subject-transparent.png --preview-dir alpha-previews --source-key black
 ```
 
-The generated task directory, Figma URL, verification result, asset provenance, and remaining limitations are required final outputs.
+The generated task directory, approved preview and approval record when required, Figma URL, verification result, asset provenance, and remaining limitations are required final outputs.

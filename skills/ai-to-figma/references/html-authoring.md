@@ -7,6 +7,7 @@
 - Put `data-figma-capture-root` on the one top-level artboard.
 - Put `data-visual-id="<asset-id>"` on every visual listed in the Visual Asset Plan. Repeated uses may share the same ID.
 - Give the root an explicit width, a device-appropriate minimum height, and an opaque base background.
+- Never reference `previews/` or the approved full-screen visual preview. Rebuild the approved direction as real text, controls, layout, backgrounds, and separately resolved final assets.
 - Set `html` and `body` margins to zero and make the page background visibly distinct from the artboard during preview. This preview background stays outside Figma because capture is scoped to `[data-figma-capture-root]`.
 
 Do not use React, external scripts, CDN styles, remote fonts, downloaded fonts, `@font-face`, icon fonts, SVG sprites, or runtime-fetched content. Download authorized non-font sources into the task workspace first.

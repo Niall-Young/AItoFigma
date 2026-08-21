@@ -237,6 +237,10 @@ async function validate(file, device, designPath) {
   const errors = [];
   const warnings = [];
 
+  if (/["'](?:\.\/)?previews\//i.test(html)) {
+    errors.push("Approved visual preview cannot be used in final HTML; rebuild the design with editable HTML and separate assets");
+  }
+
   const rootCount = countMatches(html, /\bdata-figma-capture-root(?:\s|=|>)/gi);
   if (rootCount !== 1) errors.push(`Expected exactly one data-figma-capture-root, found ${rootCount}`);
 

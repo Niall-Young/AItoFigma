@@ -1,8 +1,8 @@
 # AI to Figma
 
-把产品需求、参考图片或 Figma 参考画板转换成经过本地验收、可通过 code-to-canvas 写入 Figma Design 的静态 HTML。
+把产品需求、参考图片或 Figma 参考画板先变成可确认的视觉稿，再重建为经过本地验收、可通过 code-to-canvas 写入 Figma Design 的静态 HTML。
 
-Turn a product brief, reference image, or Figma reference frame into locally verified static HTML that can be sent to Figma Design through code-to-canvas.
+Turn a product brief, reference image, or Figma reference frame into an approved visual direction, then rebuild it as locally verified static HTML for Figma Design code-to-canvas.
 
 [中文](#中文) | [English](#english)
 
@@ -13,7 +13,7 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 
 ### 项目简介
 
-`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先确认最终 Figma 交付位置，仅在目标缺失时通过 Codex 原生聊天内组件让用户选择当前账号下的团队/组织或填写现有 Design 链接；随后生成 `design.md`、解析本地字体并输出字体与视觉资产决策表，在所有字体和资产就绪后才初始化无远程运行时依赖的静态 HTML。完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。
+`ai-to-figma` 是一个以 Codex 为首要验证环境的 Agent Skill。它先确认最终 Figma 交付位置；风格借鉴和 AI 自主设计会先生成整屏视觉稿，让用户反复修改并明确选定版本，再解析本地字体、准备独立资产并重建无远程运行时依赖的静态 HTML。完成本地尺寸、资源和视觉验收后，通过 Figma MCP code-to-canvas 创建可编辑的 Figma 图层。1:1 复刻不经过视觉稿审批门。
 
 项目支持 PC Web 与 iOS Mobile。输入可以是产品 Brief、参考图片、节点级 Figma 参考画板，也可以由 AI 自主规划信息架构和视觉方向。
 
@@ -22,8 +22,10 @@ Turn a product brief, reference image, or Figma reference frame into locally ver
 - PC Web 固定宽 `1440px`、最小高 `900px`，内容可自然增高。
 - iOS Mobile 固定宽 `375px`、最小高 `812px`，强制包含 `44px` Status Bar、内容区和最终底部 `34px` Home Indicator 安全区。
 - 自动区分高保真复刻、风格借鉴和 AI 自主规划。
+- 风格借鉴和 AI 自主规划（包括只有一句话的需求）必须先生成整屏视觉稿；用户可持续改图或上传修改版，明确确认后才进入 HTML。
 - 开工前解析 Figma 交付目标；信息完整时静默继续，缺失时才插入 Codex 原生聊天内组件。新文件进入所选团队或组织的 Drafts。
 - 先盘点并展示全部非文本视觉的处理方式；资产门通过后才创建单入口 `index.html`。
+- 批准的整屏视觉稿只用于确认构图、色彩、层级、材质和氛围，不能作为整图嵌入 HTML 或 Figma；最终内容必须重建为真实文字、组件、布局和独立资产。
 - 通过 `data-visual-id` 双向校验资产表与 HTML，防止漏用资产或临时 CSS 替代主视觉。
 - 普通界面默认使用本机 `PingFang SC` 的 Light、Regular、Medium 与 Semibold；艺术字体按参考识别，缺失时记录并使用最接近的本地替代，不下载或远程加载字体。
 - 默认使用 MingCute Core Regular/Filled 图标，通过作者期工具内联为无运行时依赖的 SVG。
@@ -85,17 +87,18 @@ npm install --omit=dev --prefix skills/ai-to-figma
 
 运行时产物会创建在 `.ai-to-figma/<slug>/`，该目录默认被 Git 忽略。
 
-运行采用严格两阶段。脚手架不会创建 HTML；先补全并解析字体与资产表、准备好全部本地资源，再初始化 HTML：
+运行采用严格三阶段。脚手架必须接收 `reconstruction`、`adaptation` 或 `independent-planning` 模式且不会创建 HTML；后两种模式先生成并明确批准视觉稿，再补全字体与资产表、准备本地资源，最后初始化 HTML：
 
 ```bash
-node skills/ai-to-figma/scripts/scaffold.mjs --device web --slug landing-page
+node skills/ai-to-figma/scripts/scaffold.mjs --device web --mode adaptation --slug landing-page
+node skills/ai-to-figma/scripts/record-preview-approval.mjs --dir .ai-to-figma/landing-page --file previews/approved-v3.png
 node skills/ai-to-figma/scripts/list-local-fonts.mjs --query "PingFang"
 node skills/ai-to-figma/scripts/validate-design.mjs --file .ai-to-figma/landing-page/design.md
 node skills/ai-to-figma/scripts/init-html.mjs --dir .ai-to-figma/landing-page
 node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 ```
 
-字体或资产处于 `planned`、`resolving` 或 `blocked` 状态都不能通过设计门；本地字体不可用、艺术字体尚未替代、找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
+`record-preview-approval.mjs` 只接受任务目录 `previews/` 下的 PNG、JPEG 或 WebP，并把相对路径、模式、画板、批准时间和 SHA-256 写入 `preview-approval.json`。文件被替换、删除或移出目录后，设计门会失效。字体或资产处于 `planned`、`resolving` 或 `blocked` 状态也不能通过；本地字体不可用、艺术字体尚未替代、找不到身份关键原件或资产处理失败时，流程会在生成 HTML 前停止。
 
 Figma 捕获时，将工具返回的脚本保存到任务临时文件，并让预览服务生成唯一可用的元素级捕获 URL：
 
@@ -133,6 +136,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 ### 限制与故障边界
 
 - 找不到官方 Logo 时停止，不会臆造或从截图裁切。
+- 风格借鉴或自主设计没有用户明确批准的视觉稿时停止；批准稿不能直接成为最终页面图片。
 - 要求身份完全一致的产品、人物、包装或吉祥物必须提供原件或第一方资产。
 - 浅色、深色及不与键色冲突的混合明暗半透明主体可使用专用 matte 模式；主体与所有安全键色冲突或一次针对性修正后仍失败时会停止并说明。
 - Figma 写入失败后只允许一次有依据的修正，并使用新的 capture ID 重试。
@@ -150,7 +154,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
 
 ### Overview
 
-`ai-to-figma` is an Agent Skill validated primarily in Codex. It first resolves the final Figma delivery target, inserting a native Codex inline component only when the user still needs to choose a team or organization under the current account or provide an existing Design URL. It then creates `design.md`, resolves local fonts, presents typography and visual-asset decision tables, and initializes runtime-free static HTML only after every font and asset is ready. After local dimension, asset, and visual checks pass, it uses Figma MCP code-to-canvas to create editable Figma layers.
+`ai-to-figma` is an Agent Skill validated primarily in Codex. It first resolves the final Figma delivery target. Visual-language adaptation and AI-led independent design then generate a full-screen visual preview for unlimited user iteration and explicit selection before local fonts and separate assets are resolved and the direction is rebuilt as runtime-free static HTML. After local dimension, asset, and visual checks pass, it uses Figma MCP code-to-canvas to create editable Figma layers. Literal reconstruction skips the preview-approval gate.
 
 The project supports PC Web and iOS Mobile. Inputs can be a product brief, a reference image, a node-specific Figma reference frame, or an independently planned information architecture and visual direction.
 
@@ -159,8 +163,10 @@ The project supports PC Web and iOS Mobile. Inputs can be a product brief, a ref
 - PC Web uses a fixed `1440px` width, a `900px` minimum height, and natural content growth.
 - iOS Mobile uses a fixed `375px` width and an `812px` minimum height, with a mandatory `44px` Status Bar, content region, and final-bottom `34px` Home Indicator safe area.
 - Automatically routes high-fidelity reconstruction, visual-language adaptation, and independent planning.
+- Requires a full-screen preview for adaptation and independent planning, including one-sentence briefs; users may keep editing or upload a revision, and HTML starts only after explicit approval.
 - Resolves the Figma delivery target before work begins; complete prompts continue silently, while missing targets insert a native Codex inline component. New files go to the selected plan's Drafts.
 - Inventories and presents the handling decision for every non-text visual, then creates the single-entry `index.html` only after the asset gate passes.
+- Treats the approved preview only as evidence for composition, palette, hierarchy, material, and atmosphere. It cannot be embedded as a flattened HTML or Figma image; final output is rebuilt from real text, components, layout, and separate assets.
 - Cross-checks the asset plan and HTML through `data-visual-id`, preventing omitted assets and temporary CSS substitutes for hero art.
 - Uses local `PingFang SC` Light, Regular, Medium, and Semibold for ordinary UI text. Reference-driven display fonts use an installed exact match or a documented closest local substitute; fonts are never downloaded or loaded remotely.
 - Uses MingCute Core Regular/Filled by default and inlines selected icons as runtime-free SVG during authoring.
@@ -222,17 +228,18 @@ When the prompt already contains a valid destination Design URL, or uniquely ide
 
 Runtime artifacts are created under `.ai-to-figma/<slug>/`, which Git ignores by default.
 
-Runtime uses a strict two-stage flow. Scaffolding does not create HTML; complete and resolve the typography and asset plans first, then initialize HTML:
+Runtime uses a strict three-stage flow. Scaffolding requires `reconstruction`, `adaptation`, or `independent-planning` and does not create HTML. The latter two modes first generate and explicitly approve a preview, then resolve typography and final assets, and only then initialize HTML:
 
 ```bash
-node skills/ai-to-figma/scripts/scaffold.mjs --device web --slug landing-page
+node skills/ai-to-figma/scripts/scaffold.mjs --device web --mode adaptation --slug landing-page
+node skills/ai-to-figma/scripts/record-preview-approval.mjs --dir .ai-to-figma/landing-page --file previews/approved-v3.png
 node skills/ai-to-figma/scripts/list-local-fonts.mjs --query "PingFang"
 node skills/ai-to-figma/scripts/validate-design.mjs --file .ai-to-figma/landing-page/design.md
 node skills/ai-to-figma/scripts/init-html.mjs --dir .ai-to-figma/landing-page
 node skills/ai-to-figma/scripts/validate-html.mjs --file .ai-to-figma/landing-page/index.html --device web --design .ai-to-figma/landing-page/design.md
 ```
 
-Typography or asset rows in `planned`, `resolving`, or `blocked` cannot pass the design gate. An unavailable local font, unresolved display substitution, missing identity-critical original, or failed asset process stops the workflow before HTML is generated.
+`record-preview-approval.mjs` accepts only PNG, JPEG, or WebP files under the task's `previews/` directory and writes the relative path, mode, canvas, approval time, and SHA-256 to `preview-approval.json`. Replacing, deleting, or moving the selected file invalidates the design gate. Typography or asset rows in `planned`, `resolving`, or `blocked` also cannot pass. An unavailable local font, unresolved display substitution, missing identity-critical original, or failed asset process stops the workflow before HTML is generated.
 
 For Figma capture, save the returned script in the task workspace and let the preview server generate the only valid element-scoped capture URL:
 
@@ -270,6 +277,7 @@ Smoke tests, temporary fixtures, generated previews, and real end-to-end capture
 ### Limits and Failure Boundaries
 
 - The workflow stops when an official logo cannot be found; it never invents one or crops one from a screenshot.
+- Adaptation and independent design stop without an explicitly approved preview, and that preview can never become the final page bitmap.
 - Identity-critical products, people, packages, or mascots require an original or first-party asset.
 - Dedicated matte modes handle predominantly light, predominantly dark, and collision-free mixed-lightness translucent subjects. The workflow stops when every safe key conflicts with the subject or one evidence-based correction still fails.
 - After a Figma write failure, only one evidence-based correction is allowed, using a new capture ID.

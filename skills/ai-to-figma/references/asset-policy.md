@@ -11,6 +11,8 @@ Classify every visual as one of:
 
 Record every non-text visual in the Visual Asset Plan in `design.md`. Use one stable kebab-case ID per distinct visual; repeated uses may share an ID. Inventory composition-significant CSS and inline SVG as well as file assets and icons. Leave plain fills, ordinary borders, and routine shadow tokens in the visual system.
 
+An approved full-screen visual-direction preview is reference evidence, not a final asset. Keep it under `previews/`, exclude it from the Visual Asset Plan, and rebuild its composition with HTML plus separately resolved assets.
+
 Use only these implementation methods: `user-original`, `project-asset`, `first-party`, `image-generation`, `mingcute-svg`, `inline-svg`, `html-css`, and `device-native`. Move each row through `planned` or `resolving` to `ready`; use `blocked` only when work cannot continue without user action. Never initialize HTML while any row is not `ready`.
 
 Classify identity fidelity and composition importance independently. “Not a brand asset” does not mean “code-native decoration.” An abstract subject can still be the screen's hero illustration.
@@ -31,6 +33,8 @@ Display the decision table to the user before resolving assets. Continue without
 ## Logos and brand marks
 
 Never generate, crop from a UI screenshot, or approximately redraw an existing logo.
+
+This prohibition also applies to direction previews. Use a neutral placeholder or an authorized original without alteration; do not ask image generation to reproduce or stylize an identity-critical mark, person, product, package, mascot, or character.
 
 Search in this order:
 

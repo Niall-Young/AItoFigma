@@ -40,6 +40,11 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const device = args.device;
   if (!['web', 'mobile'].includes(device)) throw new Error("--device must be web or mobile");
+  const modeInput = args.mode;
+  if (!['reconstruction', 'adaptation', 'independent-planning'].includes(modeInput)) {
+    throw new Error("--mode must be reconstruction, adaptation, or independent-planning");
+  }
+  const mode = modeInput === "independent-planning" ? "independent planning" : modeInput;
   if (!args.slug) throw new Error("--slug is required");
 
   const slug = normalizeSlug(args.slug);
@@ -57,6 +62,7 @@ async function main() {
     mkdir(path.join(taskDir, "assets", "originals"), { recursive: true }),
     mkdir(path.join(taskDir, "assets", "working"), { recursive: true }),
     mkdir(path.join(taskDir, "assets", "final"), { recursive: true }),
+    mkdir(path.join(taskDir, "previews"), { recursive: true }),
   ]);
 
   const [specTemplate, runtimeManifest] = await Promise.all([
@@ -74,15 +80,23 @@ async function main() {
     WIDTH: width,
     MIN_HEIGHT: minHeight,
     MINGCUTE_VERSION: mingcuteVersion,
+    MODE: mode,
+    DIRECTION_SOURCE: mode === "adaptation"
+      ? "reference-style-profile"
+      : mode === "independent planning" ? "brief-derived" : "reconstruction-reference",
+    PREVIEW_REQUIREMENT: mode === "reconstruction" ? "not-required" : "required",
+    PREVIEW_INITIAL: mode === "reconstruction" ? "not-required" : "pending",
   };
   const spec = replaceTokens(specTemplate, common);
   const report = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     slug,
     title,
     device,
+    mode,
     expectedWidth: width,
     minimumHeight: minHeight,
+    visualDirection: mode === "reconstruction" ? "not-required" : "pending",
     typographyResolution: "pending",
     visualInventory: "pending",
     assetResolution: "pending",

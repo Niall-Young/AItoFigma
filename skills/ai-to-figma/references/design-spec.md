@@ -8,6 +8,7 @@ The spec is an implementation contract, not brainstorming notes.
 
 - Goal, audience, primary action, and success state.
 - Reconstruction, adaptation, or independent-planning mode.
+- Visual Direction source, preview requirement, iteration notes, approved preview, and approval record. Adaptation and independent planning require an explicit approved preview; reconstruction records `not-required`.
 - Reference roles and target-file role.
 - Web or mobile canvas and any explicit override.
 - Section order and component hierarchy.
@@ -18,6 +19,12 @@ The spec is an implementation contract, not brainstorming notes.
 - Asset provenance and transparency requirements.
 - Local implementation and capture constraints.
 - Known approximations and measurable acceptance checks.
+
+## Visual direction preview
+
+For adaptation, record the extracted Style Profile. For independent planning, record the brief-derived direction and information architecture. Generate the full-screen preview before final asset resolution, iterate until the user explicitly selects a version, then record it with `scripts/record-preview-approval.mjs`.
+
+The preview approves composition, hierarchy, palette, surface treatment, imagery direction, and atmosphere. It does not approve exact copy, accessibility, interaction behavior, or bitmap flattening. Keep it under `previews/`; never add it to the Visual Asset Plan or reference it from final HTML.
 
 ## Typography plan
 

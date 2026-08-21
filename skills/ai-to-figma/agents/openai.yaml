@@ -1,7 +1,7 @@
 interface:
   display_name: "AI to Figma"
-  short_description: "Plan HTML screens and capture them directly into Figma"
-  default_prompt: "Use $ai-to-figma to plan a screen, build capture-safe HTML, and send it into Figma."
+  short_description: "Approve visual previews, then build editable Figma screens"
+  default_prompt: "Use $ai-to-figma to approve a visual direction, rebuild it as capture-safe HTML, and send editable layers into Figma."
 
 dependencies:
   tools:
